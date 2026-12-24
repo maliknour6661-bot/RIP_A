@@ -1,37 +1,81 @@
 package com.ripa.pdfstudio
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.content.ContentUris
+import android.content.ContentValues
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Rect
+import android.graphics.pdf.PdfDocument
+import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.os.ParcelFileDescriptor
 import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.provider.Settings
 import android.util.Base64
 import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.FileOutputStream
 
 class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private var pendingUri: Uri? = null
+    private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
+
+    private var currentPdfFile: File? = null
+    private var currentPdfName: String = "document.pdf"
+    private var currentPdfSize: Long = 0L
+    private var currentPfd: ParcelFileDescriptor? = null
+    private var currentRenderer: PdfRenderer? = null
+    private val pdfLock = Any()
+
+    private val fileChooserLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val uris = if (result.resultCode == Activity.RESULT_OK && result.data != null) {
+            val d = result.data!!
+            if (d.clipData != null) {
+                Array(d.clipData!!.itemCount) { i -> d.clipData!!.getItemAt(i).uri }
+            } else if (d.data != null) {
+                arrayOf(d.data!!)
+            } else null
+        } else null
+        fileChooserCallback?.onReceiveValue(uris)
+        fileChooserCallback = null
+    }
+
+    private val pickPdfLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            try {
+                contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            } catch (_: Exception) {}
+            openUriInWebView(uri)
+        }
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
-            try {
-                val i = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName"))
-                startActivity(i)
-            } catch (_: Exception) {}
-        }
+
         webView = WebView(this)
         setContentView(webView)
         webView.settings.apply {
@@ -39,13 +83,48 @@ class MainActivity : AppCompatActivity() {
             domStorageEnabled = true
             allowFileAccess = true
             allowContentAccess = true
+            @Suppress("DEPRECATION")
+            allowFileAccessFromFileURLs = true
+            @Suppress("DEPRECATION")
+            allowUniversalAccessFromFileURLs = true
+            builtInZoomControls = false
+            displayZoomControls = false
         }
-        webView.webChromeClient = WebChromeClient()
+
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(
+                webView: WebView?,
+                filePathCallback: ValueCallback<Array<Uri>>?,
+                fileChooserParams: FileChooserParams?
+            ): Boolean {
+                fileChooserCallback?.onReceiveValue(null)
+                fileChooserCallback = filePathCallback
+                return try {
+                    val intent = fileChooserParams?.createIntent() ?: Intent(Intent.ACTION_GET_CONTENT).apply {
+                        type = "*/*"
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                    }
+                    fileChooserLauncher.launch(intent)
+                    true
+                } catch (_: Exception) {
+                    fileChooserCallback = null
+                    false
+                }
+            }
+        }
+
         webView.addJavascriptInterface(AndroidBridge(), "AndroidBridge")
-        if (intent?.action == Intent.ACTION_VIEW) pendingUri = intent.data
+
+        if (intent?.action == Intent.ACTION_VIEW && intent.data != null) {
+            pendingUri = intent.data
+        }
+
         webView.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView?, url: String?) {
-                pendingUri?.let { uri -> openUriInWebView(uri); pendingUri = null }
+                pendingUri?.let { uri ->
+                    openUriInWebView(uri)
+                    pendingUri = null
+                }
             }
         }
         webView.loadUrl("file:///android_asset/index.html")
@@ -53,63 +132,388 @@ class MainActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
-        if (intent?.action == Intent.ACTION_VIEW && intent.data != null) openUriInWebView(intent.data!!)
+        setIntent(intent)
+        if (intent?.action == Intent.ACTION_VIEW && intent.data != null) {
+            openUriInWebView(intent.data!!)
+        }
+    }
+
+    override fun onDestroy() {
+        closeCurrentPdf()
+        super.onDestroy()
+    }
+
+    private fun closeCurrentPdf() {
+        synchronized(pdfLock) {
+            try { currentRenderer?.close() } catch (_: Exception) {}
+            try { currentPfd?.close() } catch (_: Exception) {}
+            currentRenderer = null
+            currentPfd = null
+        }
     }
 
     private fun getFileName(uri: Uri): String {
-        contentResolver.query(uri, null, null, null, null)?.use { c ->
-            val idx = c.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-            if (c.moveToFirst() && idx >= 0) return c.getString(idx)
+        if (uri.scheme == "file") {
+            return File(uri.path ?: "document.pdf").name
         }
-        return uri.lastPathSegment ?: "document.pdf"
+        try {
+            contentResolver.query(uri, null, null, null, null)?.use { c ->
+                val idx = c.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                if (c.moveToFirst() && idx >= 0) {
+                    val n = c.getString(idx)
+                    if (!n.isNullOrBlank()) return n
+                }
+            }
+        } catch (_: Exception) {}
+        return uri.lastPathSegment?.substringAfterLast('/') ?: "document.pdf"
+    }
+
+    private fun openPdfFromUriInternal(uri: Uri): JSONObject {
+        val res = JSONObject()
+        try {
+            val cacheFile = File(cacheDir, "rip_a_active.pdf")
+            if (uri.scheme == "file" && uri.path != null) {
+                File(uri.path!!).inputStream().use { inp ->
+                    FileOutputStream(cacheFile).use { out -> inp.copyTo(out) }
+                }
+            } else {
+                val inp = contentResolver.openInputStream(uri)
+                    ?: return res.put("ok", false).put("error", "تعذر قراءة الملف من الجهاز")
+                inp.use { stream ->
+                    FileOutputStream(cacheFile).use { out -> stream.copyTo(out) }
+                }
+            }
+
+            if (cacheFile.length() <= 0L) {
+                return res.put("ok", false).put("error", "الملف فارغ أو غير مدعوم")
+            }
+
+            synchronized(pdfLock) {
+                closeCurrentPdf()
+                val pfd = ParcelFileDescriptor.open(cacheFile, ParcelFileDescriptor.MODE_READ_ONLY)
+                val renderer = PdfRenderer(pfd)
+                currentPdfFile = cacheFile
+                currentPdfName = getFileName(uri)
+                currentPdfSize = cacheFile.length()
+                currentPfd = pfd
+                currentRenderer = renderer
+
+                res.put("ok", true)
+                res.put("name", currentPdfName)
+                res.put("size", currentPdfSize)
+                res.put("pages", renderer.pageCount)
+                res.put("uri", uri.toString())
+            }
+        } catch (e: Exception) {
+            res.put("ok", false)
+            res.put("error", e.message ?: "تعذر فتح ملف PDF")
+        }
+        return res
     }
 
     private fun openUriInWebView(uri: Uri) {
-        try {
-            val name = getFileName(uri).replace("'", "\\'")
-            val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return
-            val b64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
-            webView.post { webView.evaluateJavascript("window.openFromAndroidIntent('$name', '$b64');", null) }
-        } catch (_: Exception) {}
+        Thread {
+            val info = openPdfFromUriInternal(uri)
+            val jsonStr = JSONObject.quote(info.toString())
+            runOnUiThread {
+                webView.evaluateJavascript("window.onNativePdfOpened && window.onNativePdfOpened($jsonStr);", null)
+            }
+        }.start()
+    }
+
+    private fun saveBytesToDownloads(filename: String, bytes: ByteArray, mimeType: String): String {
+        val safeName = filename.replace(Regex("[^a-zA-Z0-9._\\-\\u0600-\\u06FF ]"), "_")
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val values = ContentValues().apply {
+                    put(MediaStore.Downloads.DISPLAY_NAME, safeName)
+                    put(MediaStore.Downloads.MIME_TYPE, mimeType)
+                    put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/RIP_A")
+                }
+                val outUri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                    ?: return ""
+                contentResolver.openOutputStream(outUri)?.use { it.write(bytes) }
+                "Downloads/RIP_A/$safeName"
+            } else {
+                val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "RIP_A")
+                if (!dir.exists()) dir.mkdirs()
+                val outFile = File(dir, safeName)
+                FileOutputStream(outFile).use { it.write(bytes) }
+                outFile.absolutePath
+            }
+        } catch (_: Exception) {
+            ""
+        }
     }
 
     inner class AndroidBridge {
+
+        @JavascriptInterface
+        fun hasStoragePermission(): Boolean {
+            return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                Environment.isExternalStorageManager()
+            } else true
+        }
+
+        @JavascriptInterface
+        fun requestStoragePermission() {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                runOnUiThread {
+                    try {
+                        val i = Intent(
+                            Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                            Uri.parse("package:$packageName")
+                        )
+                        startActivity(i)
+                    } catch (_: Exception) {
+                        try {
+                            startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+                        } catch (_: Exception) {}
+                    }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun pickPdfFile() {
+            runOnUiThread {
+                try {
+                    pickPdfLauncher.launch(arrayOf("application/pdf"))
+                } catch (_: Exception) {}
+            }
+        }
+
         @JavascriptInterface
         fun scanPhoneFiles(): String {
             val arr = JSONArray()
-            val exts = setOf("pdf")
-            val projection = arrayOf(MediaStore.Files.FileColumns._ID, MediaStore.Files.FileColumns.DISPLAY_NAME, MediaStore.Files.FileColumns.SIZE, MediaStore.Files.FileColumns.RELATIVE_PATH)
-            val uri = MediaStore.Files.getContentUri("external")
-            try {
-                contentResolver.query(uri, projection, null, null, "${MediaStore.Files.FileColumns.DATE_MODIFIED} DESC")?.use { c ->
-                    val idCol = c.getColumnIndexOrThrow(MediaStore.Files.FileColumns._ID)
-                    val nameCol = c.getColumnIndexOrThrow(MediaStore.Files.FileColumns.DISPLAY_NAME)
-                    val sizeCol = c.getColumnIndexOrThrow(MediaStore.Files.FileColumns.SIZE)
-                    val pathCol = c.getColumnIndex(MediaStore.Files.FileColumns.RELATIVE_PATH)
-                    var count = 0
-                    while (c.moveToNext() && count < 250) {
-                        val name = c.getString(nameCol) ?: continue
-                        val ext = name.substringAfterLast('.', "").lowercase()
-                        if (ext !in exts) continue
-                        val obj = JSONObject()
-                        obj.put("name", name)
-                        obj.put("size", c.getLong(sizeCol))
-                        obj.put("folder", if (pathCol >= 0) (c.getString(pathCol) ?: "التلفون") else "التلفون")
-                        obj.put("uri", ContentUris.withAppendedId(uri, c.getLong(idCol)).toString())
-                        arr.put(obj)
-                        count++
+            val seen = HashSet<String>()
+
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || Environment.isExternalStorageManager()) {
+                val root = Environment.getExternalStorageDirectory()
+                val found = ArrayList<File>()
+                fun walk(dir: File, depth: Int) {
+                    if (depth > 5 || found.size >= 300) return
+                    val list = dir.listFiles() ?: return
+                    for (f in list) {
+                        val n = f.name
+                        if (n.startsWith(".")) continue
+                        if (f.isDirectory) {
+                            if (depth == 0 && (n == "Android" || n == "DCIM" || n == "Pictures" || n == "Movies" || n == "Music" || n == "Alarms" || n == "Ringtones")) {
+                                continue
+                            }
+                            walk(f, depth + 1)
+                        } else if (n.endsWith(".pdf", ignoreCase = true) && f.length() > 0) {
+                            found.add(f)
+                        }
                     }
                 }
-            } catch (_: Exception) {}
+                try { walk(root, 0) } catch (_: Exception) {}
+                val waDir = File(root, "Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Documents")
+                if (waDir.exists()) try { walk(waDir, 3) } catch (_: Exception) {}
+
+                found.sortByDescending { it.lastModified() }
+                for (f in found.take(250)) {
+                    val key = "${f.name}_${f.length()}"
+                    if (!seen.add(key)) continue
+                    val obj = JSONObject()
+                    obj.put("name", f.name)
+                    obj.put("size", f.length())
+                    obj.put("folder", f.parentFile?.name ?: "التلفون")
+                    obj.put("uri", Uri.fromFile(f).toString())
+                    arr.put(obj)
+                }
+            }
+
+            if (arr.length() == 0) {
+                val projection = arrayOf(
+                    MediaStore.Files.FileColumns._ID,
+                    MediaStore.Files.FileColumns.DISPLAY_NAME,
+                    MediaStore.Files.FileColumns.SIZE,
+                    MediaStore.Files.FileColumns.RELATIVE_PATH
+                )
+                val uri = MediaStore.Files.getContentUri("external")
+                try {
+                    contentResolver.query(
+                        uri,
+                        projection,
+                        "${MediaStore.Files.FileColumns.MIME_TYPE}=? OR ${MediaStore.Files.FileColumns.DISPLAY_NAME} LIKE ?",
+                        arrayOf("application/pdf", "%.pdf"),
+                        "${MediaStore.Files.FileColumns.DATE_MODIFIED} DESC"
+                    )?.use { c ->
+                        val idCol = c.getColumnIndexOrThrow(MediaStore.Files.FileColumns._ID)
+                        val nameCol = c.getColumnIndexOrThrow(MediaStore.Files.FileColumns.DISPLAY_NAME)
+                        val sizeCol = c.getColumnIndexOrThrow(MediaStore.Files.FileColumns.SIZE)
+                        val pathCol = c.getColumnIndex(MediaStore.Files.FileColumns.RELATIVE_PATH)
+                        var count = 0
+                        while (c.moveToNext() && count < 250) {
+                            val name = c.getString(nameCol) ?: continue
+                            if (!name.endsWith(".pdf", ignoreCase = true)) continue
+                            val size = c.getLong(sizeCol)
+                            val key = "${name}_$size"
+                            if (!seen.add(key)) continue
+                            val contentUri = ContentUris.withAppendedId(uri, c.getLong(idCol))
+                            val obj = JSONObject()
+                            obj.put("name", name)
+                            obj.put("size", size)
+                            obj.put("folder", if (pathCol >= 0) (c.getString(pathCol) ?: "التلفون").trimEnd('/') else "التلفون")
+                            obj.put("uri", contentUri.toString())
+                            arr.put(obj)
+                            count++
+                        }
+                    }
+                } catch (_: Exception) {}
+            }
+
             return arr.toString()
         }
 
         @JavascriptInterface
-        fun readFileBase64(uriString: String): String {
+        fun openPdfNative(uriString: String): String {
+            return openPdfFromUriInternal(Uri.parse(uriString)).toString()
+        }
+
+        @JavascriptInterface
+        fun renderPdfPage(pageIndex: Int, targetWidth: Int): String {
+            synchronized(pdfLock) {
+                val renderer = currentRenderer ?: return ""
+                if (pageIndex < 0 || pageIndex >= renderer.pageCount) return ""
+                return try {
+                    val page = renderer.openPage(pageIndex)
+                    val w = targetWidth.coerceIn(400, 1440)
+                    val h = ((page.height.toFloat() / page.width.toFloat()) * w).toInt().coerceAtLeast(200)
+                    val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                    val canvas = Canvas(bmp)
+                    canvas.drawColor(Color.WHITE)
+                    page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                    page.close()
+
+                    val out = ByteArrayOutputStream()
+                    bmp.compress(Bitmap.CompressFormat.JPEG, 88, out)
+                    bmp.recycle()
+                    "data:image/jpeg;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+                } catch (_: Exception) {
+                    ""
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun extractPagesNative(pagesCsv: String, outName: String): String {
+            val res = JSONObject()
+            synchronized(pdfLock) {
+                val renderer = currentRenderer ?: return res.put("ok", false).put("error", "افتح ملف PDF الأول").toString()
+                try {
+                    val indices = ArrayList<Int>()
+                    for (part in pagesCsv.split(",", " ")) {
+                        val p = part.trim()
+                        if (p.isEmpty()) continue
+                        if (p.contains("-")) {
+                            val sp = p.split("-")
+                            val a = sp.getOrNull(0)?.trim()?.toIntOrNull() ?: continue
+                            val b = sp.getOrNull(1)?.trim()?.toIntOrNull() ?: continue
+                            val step = if (a <= b) 1 else -1
+                            var cur = a
+                            while (true) {
+                                if (cur in 1..renderer.pageCount) indices.add(cur - 1)
+                                if (cur == b) break
+                                cur += step
+                            }
+                        } else {
+                            val n = p.toIntOrNull()
+                            if (n != null && n in 1..renderer.pageCount) indices.add(n - 1)
+                        }
+                    }
+                    if (indices.isEmpty()) {
+                        return res.put("ok", false).put("error", "اكتب أرقام صفحات صحيحة (مثال: 1-3,5)").toString()
+                    }
+                    val doc = PdfDocument()
+                    for ((i, idx) in indices.withIndex()) {
+                        val page = renderer.openPage(idx)
+                        val scale = 2
+                        val w = (page.width * scale).coerceAtMost(1400)
+                        val h = ((page.height.toFloat() / page.width.toFloat()) * w).toInt()
+                        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                        Canvas(bmp).drawColor(Color.WHITE)
+                        page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_PRINT)
+                        page.close()
+
+                        val pageInfo = PdfDocument.PageInfo.Builder(w, h, i + 1).create()
+                        val newPage = doc.startPage(pageInfo)
+                        newPage.canvas.drawBitmap(bmp, 0f, 0f, null)
+                        doc.finishPage(newPage)
+                        bmp.recycle()
+                    }
+                    val baos = ByteArrayOutputStream()
+                    doc.writeTo(baos)
+                    doc.close()
+                    val finalName = if (outName.endsWith(".pdf", true)) outName else "$outName.pdf"
+                    val savedPath = saveBytesToDownloads(finalName, baos.toByteArray(), "application/pdf")
+                    if (savedPath.isEmpty()) {
+                        res.put("ok", false).put("error", "تعذر حفظ الملف")
+                    } else {
+                        res.put("ok", true).put("path", savedPath).put("count", indices.size)
+                    }
+                } catch (e: Exception) {
+                    res.put("ok", false).put("error", e.message ?: "حدث خطأ أثناء الاستخراج")
+                }
+            }
+            return res.toString()
+        }
+
+        @JavascriptInterface
+        fun createPdfFromImages(imagesJson: String, outName: String): String {
+            val res = JSONObject()
+            try {
+                val arr = JSONArray(imagesJson)
+                if (arr.length() == 0) return res.put("ok", false).put("error", "اختر صورة واحدة على الأقل").toString()
+                val doc = PdfDocument()
+                val pageW = 1240
+                val pageH = 1754
+                for (i in 0 until arr.length()) {
+                    val dataUrl = arr.getString(i)
+                    val b64 = dataUrl.substringAfter("base64,", dataUrl)
+                    val bytes = Base64.decode(b64, Base64.DEFAULT)
+                    val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: continue
+                    val pageInfo = PdfDocument.PageInfo.Builder(pageW, pageH, i + 1).create()
+                    val page = doc.startPage(pageInfo)
+                    page.canvas.drawColor(Color.WHITE)
+                    val pad = 40
+                    val availW = pageW - pad * 2
+                    val availH = pageH - pad * 2
+                    val ratio = minOf(availW.toFloat() / bmp.width, availH.toFloat() / bmp.height)
+                    val dw = (bmp.width * ratio).toInt()
+                    val dh = (bmp.height * ratio).toInt()
+                    val left = (pageW - dw) / 2
+                    val top = (pageH - dh) / 2
+                    page.canvas.drawBitmap(bmp, null, Rect(left, top, left + dw, top + dh), null)
+                    doc.finishPage(page)
+                    bmp.recycle()
+                }
+                val baos = ByteArrayOutputStream()
+                doc.writeTo(baos)
+                doc.close()
+                val finalName = if (outName.endsWith(".pdf", true)) outName else "$outName.pdf"
+                val savedPath = saveBytesToDownloads(finalName, baos.toByteArray(), "application/pdf")
+                if (savedPath.isEmpty()) {
+                    res.put("ok", false).put("error", "تعذر حفظ الملف")
+                } else {
+                    res.put("ok", true).put("path", savedPath)
+                }
+            } catch (e: Exception) {
+                res.put("ok", false).put("error", e.message ?: "تعذر تحويل الصور")
+            }
+            return res.toString()
+        }
+
+        @JavascriptInterface
+        fun saveBase64File(filename: String, dataUrl: String, mimeType: String): String {
             return try {
-                val bytes = contentResolver.openInputStream(Uri.parse(uriString))?.use { it.readBytes() } ?: ByteArray(0)
-                Base64.encodeToString(bytes, Base64.NO_WRAP)
-            } catch (_: Exception) { "" }
+                val b64 = dataUrl.substringAfter("base64,", dataUrl)
+                val bytes = Base64.decode(b64, Base64.DEFAULT)
+                saveBytesToDownloads(filename, bytes, mimeType)
+            } catch (_: Exception) {
+                ""
+            }
         }
     }
 }
