@@ -15,6 +15,7 @@
       --accent: #09090b;
       --accent-text: #ffffff;
       --font-scale: 1;
+      --dim-opacity: 0;
     }
     html.dark {
       --bg: #000000;
@@ -42,25 +43,20 @@
       font-size: calc(14px * var(--font-scale));
       line-height: 1.5;
     }
-    body {
-      min-height: 100vh;
-      padding-bottom: 78px;
-    }
-    body.fs-mode {
-      padding-bottom: 0;
-    }
+    body { min-height: 100vh; padding-bottom: 78px; }
+    body.fs-mode { padding-bottom: 0; }
     body.fs-mode header,
     body.fs-mode .bottom-nav,
-    body.fs-mode .viewer-sticky {
-      display: none !important;
-    }
-    body.fs-mode main {
-      padding: 0;
-      max-width: 100%;
-    }
-    body.fs-mode .viewer-stage {
-      border: none;
-      border-radius: 0;
+    body.fs-mode .viewer-sticky { display: none !important; }
+    body.fs-mode main { padding: 0; max-width: 100%; }
+    body.fs-mode .viewer-stage { border: none; border-radius: 0; }
+    #dimOverlay {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      opacity: var(--dim-opacity);
+      pointer-events: none;
+      z-index: 95;
     }
     #fsExitPill {
       position: fixed;
@@ -92,248 +88,108 @@
       gap: 8px;
       width: 100%;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      flex: 1;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
     .brand-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: var(--accent);
-      color: var(--accent-text);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 13px;
-      letter-spacing: -0.5px;
-      flex-shrink: 0;
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--accent); color: var(--accent-text);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 13px; letter-spacing: -0.5px; flex-shrink: 0;
     }
     .brand-text { min-width: 0; overflow: hidden; }
-    .brand-title {
-      margin: 0;
-      font-size: 1.15em;
-      font-weight: 900;
-      line-height: 1.2;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .brand-sub {
-      margin: 0;
-      font-size: 0.78em;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .brand-title { margin: 0; font-size: 1.15em; font-weight: 900; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { margin: 0; font-size: 0.78em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .hdr-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .icon-btn {
-      height: 34px;
-      min-width: 34px;
-      padding: 0 9px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      font-family: inherit;
-      font-size: 0.82em;
-      font-weight: 700;
-      cursor: pointer;
+      height: 34px; min-width: 34px; padding: 0 9px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      font-family: inherit; font-size: 0.8em; font-weight: 700; cursor: pointer;
     }
-    .icon-btn.active {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: var(--accent);
-    }
+    .icon-btn.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
     .btn-primary {
-      background: var(--accent);
-      color: var(--accent-text);
-      border: none;
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-family: inherit;
-      font-size: 0.9em;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      cursor: pointer;
-      max-width: 100%;
+      background: var(--accent); color: var(--accent-text); border: none; border-radius: 12px;
+      padding: 10px 14px; font-family: inherit; font-size: 0.9em; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; max-width: 100%;
     }
     .btn-secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-family: inherit;
-      font-size: 0.88em;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      cursor: pointer;
-      max-width: 100%;
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 14px; font-family: inherit; font-size: 0.88em; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; max-width: 100%;
     }
     main { width: 100%; max-width: 680px; margin: 0 auto; padding: 12px; }
     .view { display: none; width: 100%; }
     .view.active { display: block; }
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
-      width: 100%;
-      overflow: hidden;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; margin-bottom: 12px; width: 100%; overflow: hidden;
     }
     .hero-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 14px;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      width: 100%;
-      overflow: hidden;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 14px; margin-bottom: 12px; display: flex; align-items: center;
+      justify-content: space-between; gap: 12px; width: 100%; overflow: hidden;
     }
     .hero-copy { min-width: 0; flex: 1; }
     .hero-badge {
-      display: inline-block;
-      font-size: 0.75em;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      color: var(--muted);
-      margin-bottom: 6px;
+      display: inline-block; font-size: 0.74em; font-weight: 800; padding: 2px 8px;
+      border-radius: 999px; background: var(--surface-2); color: var(--muted); margin-bottom: 6px;
     }
     .hero-title { margin: 0 0 4px; font-size: 1.12em; font-weight: 900; line-height: 1.3; word-break: break-word; }
     .hero-desc { margin: 0 0 10px; font-size: 0.84em; color: var(--muted); word-break: break-word; }
-    .hero-art { width: 78px; height: 78px; flex-shrink: 0; }
+    .hero-art { width: 76px; height: 76px; flex-shrink: 0; }
     .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; width: 100%; }
-    .search-input, .text-input {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.9em;
-      outline: none;
+    .chips-row { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 4px; width: 100%; }
+    .chips-row::-webkit-scrollbar { display: none; }
+    .chip {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-family: inherit;
+      font-size: 0.82em; font-weight: 800; white-space: nowrap; cursor: pointer; flex-shrink: 0;
+    }
+    .chip.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .search-input, .text-input, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-family: inherit; font-size: 0.9em; outline: none;
     }
     .file-list { display: flex; flex-direction: column; gap: 8px; width: 100%; }
     .file-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 14px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      overflow: hidden;
+      display: flex; align-items: center; gap: 6px; width: 100%; padding: 8px 10px;
+      border-radius: 14px; background: var(--surface); border: 1px solid var(--border); overflow: hidden;
     }
     .file-open-btn {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex: 1;
-      min-width: 0;
-      background: transparent;
-      border: none;
-      padding: 2px;
-      text-align: right;
-      color: var(--text);
-      font-family: inherit;
-      cursor: pointer;
+      display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0;
+      background: transparent; border: none; padding: 2px; text-align: right;
+      color: var(--text); font-family: inherit; cursor: pointer;
     }
     .pdf-pill {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: var(--accent);
-      color: var(--accent-text);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 11px;
-      flex-shrink: 0;
+      width: 38px; height: 38px; border-radius: 10px; background: var(--accent);
+      color: var(--accent-text); display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 11px; flex-shrink: 0;
     }
     .file-meta { min-width: 0; flex: 1; overflow: hidden; }
-    .file-name {
-      font-weight: 800;
-      font-size: 0.93em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      display: block;
-    }
-    .file-sub {
-      font-size: 0.76em;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      display: block;
-      margin-top: 2px;
-    }
+    .file-name { font-weight: 800; font-size: 0.93em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+    .file-sub { font-size: 0.75em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; margin-top: 2px; }
     .mini-act {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      flex-shrink: 0;
-      cursor: pointer;
+      width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); display: inline-flex;
+      align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; cursor: pointer;
     }
     .viewer-sticky { position: sticky; top: 57px; z-index: 20; padding: 10px 12px; margin-bottom: 10px; }
     .viewer-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
     .viewer-stage {
-      width: 100%;
-      min-height: 55vh;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow-x: auto;
-      overflow-y: visible;
-      padding: 0;
+      width: 100%; min-height: 55vh; background: var(--surface-2);
+      border: 1px solid var(--border); border-radius: 14px; overflow-x: auto; overflow-y: visible; padding: 0;
     }
     .viewer-strip { display: flex; flex-direction: column; align-items: center; width: 100%; gap: 0; }
     .viewer-strip.with-gap { gap: 10px; padding: 8px; }
     .pdf-slot {
-      width: 100%;
-      min-height: 420px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--surface);
-      position: relative;
-      overflow: hidden;
+      width: 100%; min-height: 420px; display: flex; align-items: center; justify-content: center;
+      background: var(--surface); position: relative; overflow: hidden;
     }
     .viewer-strip.with-gap .pdf-slot { border-radius: 8px; box-shadow: 0 3px 14px rgba(0,0,0,0.2); }
-    .pdf-slot img { width: 100%; height: auto; display: block; margin: 0; }
+    .pdf-slot img { width: 100%; height: auto; display: block; margin: 0; transition: transform 0.2s; }
+    .hl-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5;
+    }
+    .hl-active .hl-canvas { pointer-events: auto; touch-action: none; cursor: crosshair; }
     .viewer-stage.filter-night .pdf-slot img { filter: invert(0.92) hue-rotate(180deg); }
     .viewer-stage.filter-sepia .pdf-slot img { filter: sepia(0.45) contrast(0.95) brightness(0.95); }
     .slot-placeholder { color: var(--muted); font-size: 0.85em; font-weight: 700; padding: 40px 12px; }
@@ -341,78 +197,48 @@
     .section-title { margin: 0 0 6px; font-size: 1em; font-weight: 900; }
     .muted { color: var(--muted); font-size: 0.83em; margin: 0 0 10px; }
     .setting-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
     }
     .setting-row:last-child { border-bottom: none; }
     .setting-label { min-width: 0; flex: 1; font-weight: 700; font-size: 0.92em; }
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, 0.72);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 16px; width: 100%; max-width: 380px;
+    }
     .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 40;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 6px 4px;
-      width: 100%;
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 4px; width: 100%;
     }
     .nav-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 0.75em;
-      font-weight: 700;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      padding: 6px 2px;
-      border-radius: 10px;
-      cursor: pointer;
-      min-width: 0;
-      overflow: hidden;
+      background: transparent; border: none; color: var(--muted); font-family: inherit;
+      font-size: 0.75em; font-weight: 700; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 3px; padding: 6px 2px;
+      border-radius: 10px; cursor: pointer; min-width: 0; overflow: hidden;
     }
     .nav-btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
     .nav-btn.active { color: var(--text); background: var(--surface-2); }
     #toast {
-      position: fixed;
-      top: 64px;
-      left: 14px;
-      right: 14px;
-      max-width: 420px;
-      margin: 0 auto;
-      z-index: 80;
-      background: var(--accent);
-      color: var(--accent-text);
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 0.86em;
-      text-align: center;
-      display: none;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      position: fixed; top: 64px; left: 14px; right: 14px; max-width: 420px; margin: 0 auto;
+      z-index: 96; background: var(--accent); color: var(--accent-text); padding: 10px 14px;
+      border-radius: 12px; font-weight: 800; font-size: 0.86em; text-align: center;
+      display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.3);
     }
     #sigPad {
-      width: 100%;
-      height: 160px;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      touch-action: none;
-      display: block;
+      width: 100%; height: 150px; background: #ffffff; border: 1px solid var(--border);
+      border-radius: 12px; touch-action: none; display: block;
     }
   </style>
 </head>
 <body>
+  <div id="dimOverlay"></div>
+
   <header>
     <div class="brand">
       <div class="brand-icon">RIP</div>
@@ -428,15 +254,27 @@
   </header>
 
   <div id="toast"></div>
-  <button id="fsExitPill" type="button">✕ خروج من ملء الشاشة • <span id="fsPageNum">1/1</span></button>
+  <button id="fsExitPill" type="button">✕ خروج • <span id="fsPageNum">1/1</span></button>
+
+  <div id="modalBox" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 id="modalTitle" class="section-title">إجراء</h3>
+      <p id="modalDesc" class="muted"></p>
+      <div id="modalBody"></div>
+      <div class="row" style="margin-top:12px;">
+        <button id="modalCancel" class="btn-secondary" type="button" style="flex:1;">إلغاء</button>
+        <button id="modalOk" class="btn-primary" type="button" style="flex:1;">حفظ</button>
+      </div>
+    </div>
+  </div>
 
   <main>
     <section id="view-phone" class="view active">
       <div class="hero-card">
         <div class="hero-copy">
-          <span class="hero-badge">PDF ONLY • MANHWA PRO</span>
+          <span class="hero-badge">PDF ONLY • ULTIMATE</span>
           <h2 class="hero-title">ملفات PDF على التلفون</h2>
-          <p class="hero-desc">قراءة طولية، إكمال تلقائي، مفضلة، وأدوات توفير المساحة أوفلاين.</p>
+          <p class="hero-desc">مانهوا، تمرير تلقائي، تظليل، خزنة سرية، وتوفير مساحة أوفلاين.</p>
           <div class="row">
             <button id="btnPickHero" class="btn-primary" type="button">اختر ملف PDF</button>
             <button id="btnRefresh" class="btn-secondary" type="button">تحديث</button>
@@ -459,8 +297,15 @@
       </div>
 
       <div class="card" style="padding:10px 12px;">
+        <div class="chips-row" style="margin-bottom:8px;">
+          <button data-cat="all" class="chip active" type="button">الكل</button>
+          <button data-cat="study" class="chip" type="button">مذاكرة</button>
+          <button data-cat="manhwa" class="chip" type="button">مانهوا</button>
+          <button data-cat="important" class="chip" type="button">مهم</button>
+          <button data-cat="vault" class="chip" type="button">🔒 الخزنة</button>
+        </div>
         <div class="row" style="justify-content:space-between; margin-bottom:8px;">
-          <strong style="font-size:0.92em;">ملفات PDF الموجودة</strong>
+          <strong id="catHeading" style="font-size:0.9em;">ملفات PDF الموجودة</strong>
           <span id="pdfCount" class="hero-badge" style="margin:0;">0 ملف</span>
         </div>
         <input id="searchPdf" class="search-input" type="search" placeholder="ابحث باسم ملف PDF..." />
@@ -477,23 +322,47 @@
             <span id="vMeta" class="file-sub">اضغط على الصفحة لملء الشاشة</span>
           </div>
           <div class="row" style="width:auto;">
-            <button id="btnShareOpen" class="icon-btn" type="button" title="مشاركة">مشاركة</button>
-            <button id="btnPickViewer" class="btn-primary" type="button" style="padding:7px 11px;">فتح PDF</button>
+            <button id="btnShareOpen" class="icon-btn" type="button">مشاركة</button>
+            <button id="btnPickViewer" class="btn-primary" type="button" style="padding:6px 10px;">فتح</button>
           </div>
         </div>
-        <div class="viewer-bar" style="margin-bottom:0;">
-          <button id="btnJumpToggle" class="icon-btn" type="button">صفحة <span id="vPageInfo">0/0</span></button>
+        <div class="viewer-bar" style="margin-bottom:6px;">
+          <button id="btnJumpToggle" class="icon-btn" type="button">ص <span id="vPageInfo">0/0</span></button>
           <div class="row" style="width:auto;">
-            <button id="btnSeamless" class="icon-btn active" type="button">متصل</button>
-            <button id="btnFilter" class="icon-btn" type="button">عادي</button>
-            <button id="btnZoomOut" class="icon-btn" type="button">−</button>
-            <button id="btnZoomIn" class="icon-btn" type="button">+</button>
+            <button id="btnAutoScroll" class="icon-btn" type="button">▶ تلقائي</button>
+            <button id="btnHighlight" class="icon-btn" type="button">🖍 تظليل</button>
+            <button id="btnNotesToggle" class="icon-btn" type="button">📝 ملاحظة</button>
             <button id="btnFullscreen" class="icon-btn" type="button">⛶</button>
           </div>
         </div>
+        <div class="viewer-bar" style="margin-bottom:0;">
+          <div class="row" style="width:auto;">
+            <button id="btnSeamless" class="icon-btn active" type="button">متصل</button>
+            <button id="btnFilter" class="icon-btn" type="button">عادي</button>
+            <button id="btnDimQuick" class="icon-btn" type="button">تعتيم</button>
+          </div>
+          <div class="row" style="width:auto;">
+            <button id="btnRotateView" class="icon-btn" type="button">↻</button>
+            <button id="btnZoomOut" class="icon-btn" type="button">−</button>
+            <button id="btnZoomIn" class="icon-btn" type="button">+</button>
+          </div>
+        </div>
+
         <div id="jumpBox" class="row" style="display:none; margin-top:8px;">
           <input id="jumpInput" class="text-input" type="number" min="1" placeholder="اكتب رقم الصفحة..." style="flex:1; padding:8px 10px;" />
           <button id="btnJumpGo" class="btn-primary" type="button" style="padding:8px 14px;">انتقال</button>
+        </div>
+
+        <div id="hlBar" class="row" style="display:none; margin-top:8px;">
+          <button data-hlc="rgba(250,204,21,0.42)" class="icon-btn active hl-color" type="button">أصفر</button>
+          <button data-hlc="rgba(248,113,113,0.40)" class="icon-btn hl-color" type="button">أحمر</button>
+          <button data-hlc="rgba(74,222,128,0.40)" class="icon-btn hl-color" type="button">أخضر</button>
+          <button id="btnClearHl" class="icon-btn" type="button">مسح تظليل</button>
+        </div>
+
+        <div id="notesBox" style="display:none; margin-top:8px;">
+          <textarea id="noteTextarea" rows="3" placeholder="اكتب ملاحظتك على الملف ده..."></textarea>
+          <button id="btnSaveNote" class="btn-primary" type="button" style="width:100%; margin-top:6px;">حفظ الملاحظة</button>
         </div>
       </div>
 
@@ -516,6 +385,15 @@
           <button data-qmode="high" class="icon-btn qmode-btn" type="button" style="flex:1;">أعلى جودة</button>
         </div>
         <button id="btnExtract" class="btn-primary" type="button" style="width:100%;">استخراج وضغط في Downloads/RIP_A</button>
+      </div>
+
+      <div class="card">
+        <h3 class="section-title">تدوير الصفحات المقلوبة وحفظها معدولة</h3>
+        <p class="muted">لفّ كل صفحات الملف المفتوح (90° أو 180°) واحفظه كملف جديد معدول.</p>
+        <div class="row">
+          <button id="btnRot90" class="btn-secondary" type="button" style="flex:1;">تدوير 90°</button>
+          <button id="btnRot180" class="btn-primary" type="button" style="flex:1;">تدوير 180°</button>
+        </div>
       </div>
 
       <div class="card">
@@ -569,6 +447,14 @@
           </div>
         </div>
         <div class="setting-row">
+          <span class="setting-label">تعتيم إضافي للقراءة بالليل</span>
+          <input id="dimSlider" type="range" min="0" max="70" value="0" style="width:120px;" />
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">رقم PIN للخزنة السرية</span>
+          <button id="btnSetPin" class="btn-secondary" type="button">تعيين / تغيير</button>
+        </div>
+        <div class="setting-row">
           <span class="setting-label">إذن قراءة ملفات التلفون</span>
           <button id="btnPermSet" class="btn-secondary" type="button">فتح الإذن</button>
         </div>
@@ -600,7 +486,16 @@
     let allPdfs = [];
     let favSet = new Set();
     let resumeMap = {};
-    let currentPdf = { name: '', pages: 0, currentPage: 1, zoom: 100, filter: 'normal', seamless: true };
+    let catMap = {};
+    let notesMap = {};
+    let vaultPin = '';
+    let vaultUnlocked = false;
+    let activeCat = 'all';
+    let currentTab = 'phone';
+    let navHistory = [];
+    let lastBackPress = 0;
+
+    let currentPdf = { name: '', pages: 0, currentPage: 1, zoom: 100, filter: 'normal', seamless: true, rot: 0 };
     let extractQuality = 'small';
     let selectedImages = [];
     let toastTimer = null;
@@ -609,24 +504,30 @@
     let isRendering = false;
     let docToken = 0;
 
+    let autoScrollLevel = 0;
+    let autoScrollTimer = null;
+    let hlMode = false;
+    let hlColor = 'rgba(250,204,21,0.42)';
+    let modalConfirmCb = null;
+
     try {
       favSet = new Set(JSON.parse(localStorage.getItem('rip_favs') || '[]'));
       resumeMap = JSON.parse(localStorage.getItem('rip_resume') || '{}');
+      catMap = JSON.parse(localStorage.getItem('rip_cats') || '{}');
+      notesMap = JSON.parse(localStorage.getItem('rip_notes') || '{}');
+      vaultPin = localStorage.getItem('rip_pin') || '';
     } catch (_) {}
 
-    function saveFavs() { try { localStorage.setItem('rip_favs', JSON.stringify(Array.from(favSet))); } catch (_) {} }
-    function saveResume(name, page) {
-      if (!name || !page) return;
-      resumeMap[name] = page;
-      try { localStorage.setItem('rip_resume', JSON.stringify(resumeMap)); } catch (_) {}
-    }
+    const saveStore = (k, v) => { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (_) {} };
+    const saveFavs = () => saveStore('rip_favs', Array.from(favSet));
+    const saveResume = (n, p) => { if (!n || !p) return; resumeMap[n] = p; saveStore('rip_resume', resumeMap); };
 
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.style.display = 'block';
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3000);
+      toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
     }
 
     function fmtSize(b) {
@@ -635,8 +536,39 @@
       return (b / 1048576).toFixed(2) + ' MB';
     }
 
-    function switchTab(tab) {
+    function stopAutoScroll() {
+      autoScrollLevel = 0;
+      if (autoScrollTimer) { clearInterval(autoScrollTimer); autoScrollTimer = null; }
+      const b = document.getElementById('btnAutoScroll');
+      if (b) { b.classList.remove('active'); b.textContent = '▶ تلقائي'; }
+    }
+
+    function openModal(title, desc, html, okLabel, onOk) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalDesc').textContent = desc;
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalOk').textContent = okLabel || 'حفظ';
+      modalConfirmCb = onOk;
+      document.getElementById('modalBox').classList.add('open');
+    }
+    function closeModal() {
+      document.getElementById('modalBox').classList.remove('open');
+      modalConfirmCb = null;
+    }
+    document.getElementById('modalCancel').addEventListener('click', closeModal);
+    document.getElementById('modalOk').addEventListener('click', () => {
+      if (modalConfirmCb) modalConfirmCb();
+      closeModal();
+    });
+
+    function switchTab(tab, pushHistory = true) {
+      if (tab !== 'viewer') stopAutoScroll();
       document.body.classList.remove('fs-mode');
+      if (pushHistory && currentTab && currentTab !== tab) {
+        navHistory.push(currentTab);
+        if (navHistory.length > 25) navHistory.shift();
+      }
+      currentTab = tab;
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       const target = document.getElementById('view-' + tab);
@@ -646,10 +578,110 @@
       window.scrollTo(0, 0);
     }
 
+    window.handleAndroidBack = function() {
+      if (document.getElementById('modalBox').classList.contains('open')) {
+        closeModal();
+        return;
+      }
+      if (document.body.classList.contains('fs-mode')) {
+        document.body.classList.remove('fs-mode');
+        return;
+      }
+      if (autoScrollLevel > 0) {
+        stopAutoScroll();
+        showToast('تم إيقاف التمرير التلقائي');
+        return;
+      }
+      if (hlMode) {
+        toggleHighlight(false);
+        return;
+      }
+      const notesBox = document.getElementById('notesBox');
+      if (notesBox.style.display !== 'none') {
+        notesBox.style.display = 'none';
+        return;
+      }
+      const jumpBox = document.getElementById('jumpBox');
+      if (jumpBox.style.display !== 'none') {
+        jumpBox.style.display = 'none';
+        return;
+      }
+      if (navHistory.length > 0) {
+        const prev = navHistory.pop();
+        switchTab(prev, false);
+        return;
+      }
+      if (currentTab !== 'phone') {
+        switchTab('phone', false);
+        return;
+      }
+      if (activeCat !== 'all') {
+        setCategory('all');
+        return;
+      }
+      const now = Date.now();
+      if (now - lastBackPress < 2200) {
+        if (hasAndroid()) window.AndroidBridge.exitApp();
+      } else {
+        lastBackPress = now;
+        showToast('اضغط رجوع مرة تانية للخروج من RIP_A');
+      }
+    };
+
     function toggleTheme() {
       const dark = document.documentElement.classList.toggle('dark');
       document.getElementById('btnTheme').textContent = dark ? '☀️' : '🌙';
-      try { localStorage.setItem('rip_theme', dark ? 'dark' : 'light'); } catch (_) {}
+      saveStore('rip_theme', dark ? 'dark' : 'light');
+    }
+
+    function setDim(pct) {
+      const v = Math.max(0, Math.min(70, parseInt(pct, 10) || 0));
+      document.documentElement.style.setProperty('--dim-opacity', (v / 100).toFixed(2));
+      document.getElementById('dimSlider').value = String(v);
+      document.getElementById('btnDimQuick').classList.toggle('active', v > 0);
+      saveStore('rip_dim', String(v));
+    }
+
+    function setCategory(cat) {
+      if (cat === 'vault' && !vaultUnlocked) {
+        if (!vaultPin) {
+          openModal('إنشاء رقم PIN للخزنة', 'اكتب رقم سري من 4 أرقام لقفل ملفاتك الخاصة.',
+            '<input id="pinInp" class="text-input" type="password" inputmode="numeric" maxlength="6" placeholder="مثال: 1234" />',
+            'حفظ PIN', () => {
+              const p = (document.getElementById('pinInp').value || '').trim();
+              if (p.length < 4) return showToast('اكتب 4 أرقام على الأقل');
+              vaultPin = p;
+              vaultUnlocked = true;
+              saveStore('rip_pin', p);
+              activeCat = 'vault';
+              updateCatUI();
+              showToast('تم تفعيل الخزنة السرية');
+            });
+          return;
+        }
+        openModal('فتح الخزنة السرية 🔒', 'اكتب رقم PIN لعرض الملفات المخفية.',
+          '<input id="pinInp" class="text-input" type="password" inputmode="numeric" maxlength="6" placeholder="رقم PIN" />',
+          'فتح', () => {
+            const p = (document.getElementById('pinInp').value || '').trim();
+            if (p === vaultPin) {
+              vaultUnlocked = true;
+              activeCat = 'vault';
+              updateCatUI();
+            } else {
+              showToast('رقم PIN غلط!');
+            }
+          });
+        return;
+      }
+      activeCat = cat;
+      updateCatUI();
+    }
+
+    function updateCatUI() {
+      document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.cat === activeCat));
+      const names = { all: 'ملفات PDF الموجودة', study: 'تصنيف: مذاكرة', manhwa: 'تصنيف: مانهوا', important: 'تصنيف: مهم', vault: '🔒 الخزنة السرية' };
+      document.getElementById('catHeading').textContent = names[activeCat] || 'ملفات PDF';
+      renderPdfList();
     }
 
     function loadPhonePdfs() {
@@ -668,16 +700,72 @@
       renderPdfList();
     }
 
+    function openFileMenu(f) {
+      const curCat = catMap[f.name] || 'none';
+      const html =
+        '<div style="display:flex;flex-direction:column;gap:8px;">' +
+          '<input id="renameInp" class="text-input" type="text" value="' + f.name.replace(/"/g, '&quot;') + '" />' +
+          '<div class="row">' +
+            '<button id="mTagStudy" class="icon-btn ' + (curCat === 'study' ? 'active' : '') + '" type="button" style="flex:1;">مذاكرة</button>' +
+            '<button id="mTagManhwa" class="icon-btn ' + (curCat === 'manhwa' ? 'active' : '') + '" type="button" style="flex:1;">مانهوا</button>' +
+            '<button id="mTagImp" class="icon-btn ' + (curCat === 'important' ? 'active' : '') + '" type="button" style="flex:1;">مهم</button>' +
+          '</div>' +
+          '<div class="row">' +
+            '<button id="mVaultBtn" class="btn-secondary" type="button" style="flex:1;">' + (curCat === 'vault' ? 'إخراج من الخزنة' : '🔒 نقل للخزنة') + '</button>' +
+            '<button id="mDelBtn" class="btn-secondary" type="button" style="flex:1; color:#ef4444;">حذف الملف</button>' +
+          '</div>' +
+        '</div>';
+      openModal('إدارة الملف', 'إعادة تسمية، تصنيف، نقل للخزنة، أو حذف.', html, 'حفظ الاسم', () => {
+        const newName = (document.getElementById('renameInp').value || '').trim();
+        if (newName && newName !== f.name && hasAndroid()) {
+          const r = JSON.parse(window.AndroidBridge.renamePdfFile(f.uri, newName));
+          showToast(r.ok ? 'تم تغيير الاسم' : (r.error || 'تعذر تغيير الاسم'));
+          if (r.ok) loadPhonePdfs();
+        }
+      });
+      const assignCat = (c) => {
+        if (c === 'vault' && !vaultPin) {
+          closeModal();
+          setCategory('vault');
+          return;
+        }
+        catMap[f.name] = (catMap[f.name] === c) ? '' : c;
+        saveStore('rip_cats', catMap);
+        closeModal();
+        renderPdfList();
+        showToast('تم تحديث تصنيف الملف');
+      };
+      document.getElementById('mTagStudy').addEventListener('click', () => assignCat('study'));
+      document.getElementById('mTagManhwa').addEventListener('click', () => assignCat('manhwa'));
+      document.getElementById('mTagImp').addEventListener('click', () => assignCat('important'));
+      document.getElementById('mVaultBtn').addEventListener('click', () => assignCat('vault'));
+      document.getElementById('mDelBtn').addEventListener('click', () => {
+        if (hasAndroid() && window.AndroidBridge.deletePdfFile(f.uri)) {
+          showToast('تم حذف الملف');
+          closeModal();
+          loadPhonePdfs();
+        } else {
+          showToast('تعذر حذف الملف (تأكد من إذن الملفات)');
+        }
+      });
+    }
+
     function renderPdfList() {
       const q = (document.getElementById('searchPdf').value || '').trim().toLowerCase();
       const filtered = allPdfs
-        .filter(f => (f.name || '').toLowerCase().includes(q))
+        .filter(f => {
+          const c = catMap[f.name] || '';
+          if (activeCat === 'vault') return c === 'vault';
+          if (c === 'vault') return false;
+          if (activeCat !== 'all' && c !== activeCat) return false;
+          return (f.name || '').toLowerCase().includes(q);
+        })
         .sort((a, b) => (favSet.has(b.name) ? 1 : 0) - (favSet.has(a.name) ? 1 : 0));
 
       document.getElementById('pdfCount').textContent = filtered.length + ' ملف';
       const box = document.getElementById('pdfList');
       if (!filtered.length) {
-        box.innerHTML = '<div class="card empty-state"><p style="font-weight:800;margin:0 0 6px;">لا توجد ملفات PDF ظاهرة حالياً</p><p style="margin:0;">اضغط «اختر ملف PDF» فوق لفتح أي ملف من جهازك مباشرة.</p></div>';
+        box.innerHTML = '<div class="card empty-state"><p style="font-weight:800;margin:0 0 6px;">لا توجد ملفات PDF هنا</p><p style="margin:0;">اضغط «اختر ملف PDF» فوق أو غيّر التصنيف.</p></div>';
         return;
       }
       box.innerHTML = '';
@@ -695,32 +783,28 @@
           '<div class="file-meta"><span class="file-name"></span><span class="file-sub"></span></div>';
         openBtn.querySelector('.file-name').textContent = f.name;
         openBtn.querySelector('.file-sub').textContent =
-          fmtSize(f.size) + ' • ' + (f.folder || 'التلفون') + (lastP ? (' • آخر صفحة ' + lastP) : '');
+          fmtSize(f.size) + ' • ' + (f.folder || 'التلفون') + (lastP ? (' • ص ' + lastP) : '');
         openBtn.addEventListener('click', () => openPdfUri(f.uri));
 
         const starBtn = document.createElement('button');
         starBtn.type = 'button';
         starBtn.className = 'mini-act';
         starBtn.textContent = isFav ? '★' : '☆';
-        starBtn.title = 'مفضلة';
         starBtn.addEventListener('click', () => {
           if (favSet.has(f.name)) favSet.delete(f.name); else favSet.add(f.name);
           saveFavs();
           renderPdfList();
         });
 
-        const shareBtn = document.createElement('button');
-        shareBtn.type = 'button';
-        shareBtn.className = 'mini-act';
-        shareBtn.textContent = '↗';
-        shareBtn.title = 'مشاركة';
-        shareBtn.addEventListener('click', () => {
-          if (hasAndroid()) window.AndroidBridge.sharePdfUri(f.uri, f.name);
-        });
+        const moreBtn = document.createElement('button');
+        moreBtn.type = 'button';
+        moreBtn.className = 'mini-act';
+        moreBtn.textContent = '⋮';
+        moreBtn.addEventListener('click', () => openFileMenu(f));
 
         row.appendChild(openBtn);
         row.appendChild(starBtn);
-        row.appendChild(shareBtn);
+        row.appendChild(moreBtn);
         box.appendChild(row);
       });
     }
@@ -746,10 +830,12 @@
         currentPage: 1,
         zoom: 100,
         filter: currentPdf.filter,
-        seamless: currentPdf.seamless
+        seamless: currentPdf.seamless,
+        rot: 0
       };
       document.getElementById('vTitle').textContent = currentPdf.name;
       document.getElementById('vMeta').textContent = currentPdf.pages + ' صفحة • ' + fmtSize(res.size);
+      document.getElementById('noteTextarea').value = notesMap[currentPdf.name] || '';
       updatePageBadge(1);
       switchTab('viewer');
       buildVerticalStrip();
@@ -796,6 +882,48 @@
       }
     }
 
+    function attachHighlightCanvas(slot, idx) {
+      const c = document.createElement('canvas');
+      c.className = 'hl-canvas';
+      c.width = 600;
+      c.height = 850;
+      const ctx = c.getContext('2d');
+      let down = false;
+      const pos = (ev) => {
+        const r = c.getBoundingClientRect();
+        const pt = ev.touches ? ev.touches[0] : ev;
+        return { x: (pt.clientX - r.left) * (c.width / r.width), y: (pt.clientY - r.top) * (c.height / r.height) };
+      };
+      const start = (ev) => {
+        if (!hlMode) return;
+        down = true;
+        const p = pos(ev);
+        ctx.strokeStyle = hlColor;
+        ctx.lineWidth = 22;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ev.preventDefault();
+        ev.stopPropagation();
+      };
+      const move = (ev) => {
+        if (!hlMode || !down) return;
+        const p = pos(ev);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+        ev.preventDefault();
+        ev.stopPropagation();
+      };
+      const end = () => { down = false; };
+      c.addEventListener('mousedown', start);
+      c.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      c.addEventListener('touchstart', start, { passive: false });
+      c.addEventListener('touchmove', move, { passive: false });
+      c.addEventListener('touchend', end);
+      slot.appendChild(c);
+    }
+
     function processRenderQueue(token) {
       if (isRendering || !renderQueue.length || token !== docToken) return;
       isRendering = true;
@@ -815,9 +943,11 @@
             const img = document.createElement('img');
             img.src = dataUrl;
             img.alt = 'صفحة ' + (idx + 1);
+            if (currentPdf.rot) img.style.transform = 'rotate(' + currentPdf.rot + 'deg)';
             slot.innerHTML = '';
             slot.style.minHeight = 'auto';
             slot.appendChild(img);
+            attachHighlightCanvas(slot, idx);
             slot.dataset.loaded = '1';
           }
         } catch (_) {}
@@ -841,7 +971,7 @@
       strip.className = 'viewer-strip' + (currentPdf.seamless ? '' : ' with-gap');
       strip.style.width = currentPdf.zoom + '%';
       strip.addEventListener('click', () => {
-        if (currentPdf.pages > 0) document.body.classList.toggle('fs-mode');
+        if (currentPdf.pages > 0 && !hlMode) document.body.classList.toggle('fs-mode');
       });
 
       for (let i = 0; i < currentPdf.pages; i++) {
@@ -883,6 +1013,9 @@
       if (strip) {
         strip.classList.toggle('with-gap', !currentPdf.seamless);
         strip.style.width = currentPdf.zoom + '%';
+        strip.querySelectorAll('img').forEach(im => {
+          im.style.transform = currentPdf.rot ? ('rotate(' + currentPdf.rot + 'deg)') : '';
+        });
       }
       document.getElementById('btnSeamless').classList.toggle('active', currentPdf.seamless);
       document.getElementById('btnSeamless').textContent = currentPdf.seamless ? 'متصل' : 'فواصل';
@@ -891,12 +1024,21 @@
       fBtn.classList.toggle('active', currentPdf.filter !== 'normal');
     }
 
+    function toggleHighlight(force) {
+      hlMode = typeof force === 'boolean' ? force : !hlMode;
+      document.getElementById('btnHighlight').classList.toggle('active', hlMode);
+      document.getElementById('hlBar').style.display = hlMode ? 'flex' : 'none';
+      document.getElementById('viewerStage').classList.toggle('hl-active', hlMode);
+      if (hlMode) showToast('اسحب بصباعك فوق الصفحة للتظليل');
+    }
+
     function pickPdf() {
       if (hasAndroid()) window.AndroidBridge.pickPdfFile();
       else showToast('متاح على تطبيق الأندرويد');
     }
 
     document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => setCategory(c.dataset.cat)));
     document.getElementById('btnTheme').addEventListener('click', toggleTheme);
     document.getElementById('btnThemeSet').addEventListener('click', toggleTheme);
     document.getElementById('btnPickTop').addEventListener('click', pickPdf);
@@ -925,12 +1067,58 @@
       jumpToPage(document.getElementById('jumpInput').value);
       document.getElementById('jumpBox').style.display = 'none';
     });
+    document.getElementById('btnAutoScroll').addEventListener('click', () => {
+      if (!currentPdf.pages) return showToast('افتح ملف PDF الأول');
+      autoScrollLevel = (autoScrollLevel + 1) % 4;
+      if (autoScrollTimer) { clearInterval(autoScrollTimer); autoScrollTimer = null; }
+      const b = document.getElementById('btnAutoScroll');
+      if (autoScrollLevel === 0) {
+        b.classList.remove('active');
+        b.textContent = '▶ تلقائي';
+        showToast('تم إيقاف التمرير التلقائي');
+      } else {
+        const speeds = [0, 1.4, 3.0, 5.5];
+        const labels = ['', '⏸ بطيء', '⏸ متوسط', '⏸ سريع'];
+        b.classList.add('active');
+        b.textContent = labels[autoScrollLevel];
+        autoScrollTimer = setInterval(() => window.scrollBy(0, speeds[autoScrollLevel]), 24);
+      }
+    });
+    document.getElementById('btnHighlight').addEventListener('click', () => toggleHighlight());
+    document.querySelectorAll('.hl-color').forEach(b => b.addEventListener('click', () => {
+      hlColor = b.dataset.hlc;
+      document.querySelectorAll('.hl-color').forEach(x => x.classList.toggle('active', x === b));
+    }));
+    document.getElementById('btnClearHl').addEventListener('click', () => {
+      document.querySelectorAll('.hl-canvas').forEach(c => c.getContext('2d').clearRect(0, 0, c.width, c.height));
+      showToast('تم مسح التظليل');
+    });
+    document.getElementById('btnNotesToggle').addEventListener('click', () => {
+      const box = document.getElementById('notesBox');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    });
+    document.getElementById('btnSaveNote').addEventListener('click', () => {
+      if (!currentPdf.name) return showToast('افتح ملف PDF الأول');
+      notesMap[currentPdf.name] = document.getElementById('noteTextarea').value;
+      saveStore('rip_notes', notesMap);
+      document.getElementById('notesBox').style.display = 'none';
+      showToast('تم حفظ الملاحظة للملف');
+    });
     document.getElementById('btnSeamless').addEventListener('click', () => {
       currentPdf.seamless = !currentPdf.seamless;
       applyStripLayout();
     });
     document.getElementById('btnFilter').addEventListener('click', () => {
       currentPdf.filter = currentPdf.filter === 'normal' ? 'sepia' : (currentPdf.filter === 'sepia' ? 'night' : 'normal');
+      applyStripLayout();
+    });
+    document.getElementById('btnDimQuick').addEventListener('click', () => {
+      const cur = parseInt(document.getElementById('dimSlider').value, 10) || 0;
+      setDim(cur > 0 ? 0 : 40);
+    });
+    document.getElementById('dimSlider').addEventListener('input', (e) => setDim(e.target.value));
+    document.getElementById('btnRotateView').addEventListener('click', () => {
+      currentPdf.rot = (currentPdf.rot + 90) % 360;
       applyStripLayout();
     });
     document.getElementById('btnZoomIn').addEventListener('click', () => {
@@ -942,10 +1130,22 @@
       applyStripLayout();
     });
 
+    document.getElementById('btnSetPin').addEventListener('click', () => {
+      openModal('تغيير رقم PIN للخزنة', 'اكتب رقم سري جديد (4 أرقام أو أكتر).',
+        '<input id="newPinInp" class="text-input" type="password" inputmode="numeric" maxlength="6" placeholder="رقم PIN الجديد" />',
+        'حفظ', () => {
+          const p = (document.getElementById('newPinInp').value || '').trim();
+          if (p.length < 4) return showToast('اكتب 4 أرقام على الأقل');
+          vaultPin = p;
+          saveStore('rip_pin', p);
+          showToast('تم حفظ رقم PIN الجديد');
+        });
+    });
+
     document.querySelectorAll('.fscale-btn').forEach(b => {
       b.addEventListener('click', () => {
         document.documentElement.style.setProperty('--font-scale', b.dataset.fscale);
-        try { localStorage.setItem('rip_fscale', b.dataset.fscale); } catch (_) {}
+        saveStore('rip_fscale', b.dataset.fscale);
         showToast('تم تغيير حجم الخط');
       });
     });
@@ -972,6 +1172,18 @@
         }
       }, 40);
     });
+
+    const doRotateSave = (deg) => {
+      if (!hasAndroid()) return showToast('متاح على الأندرويد');
+      showToast('جاري تدوير وحفظ الملف...');
+      setTimeout(() => {
+        const out = JSON.parse(window.AndroidBridge.rotatePdfNative(deg, 'RIP_A_rot' + deg + '_' + Date.now() + '.pdf'));
+        showToast(out.ok ? ('تم الحفظ في ' + out.path) : (out.error || 'تعذر التدوير'));
+        if (out.ok) loadPhonePdfs();
+      }, 40);
+    };
+    document.getElementById('btnRot90').addEventListener('click', () => doRotateSave(90));
+    document.getElementById('btnRot180').addEventListener('click', () => doRotateSave(180));
 
     document.getElementById('btnMergePdfs').addEventListener('click', () => {
       if (!hasAndroid()) return showToast('متاح على الأندرويد');
@@ -1055,6 +1267,8 @@
       if (localStorage.getItem('rip_theme') === 'light') toggleTheme();
       const fs = localStorage.getItem('rip_fscale');
       if (fs) document.documentElement.style.setProperty('--font-scale', fs);
+      const dm = localStorage.getItem('rip_dim');
+      if (dm) setDim(dm);
     } catch (_) {}
     loadPhonePdfs();
   </script>
