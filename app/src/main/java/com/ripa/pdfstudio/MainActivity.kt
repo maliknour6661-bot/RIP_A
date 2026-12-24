@@ -28,6 +28,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
@@ -70,6 +71,26 @@ class MainActivity : AppCompatActivity() {
             } catch (_: Exception) {}
             openUriInWebView(uri)
         }
+    }
+
+    private val mergePdfsLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenMultipleDocuments()
+    ) { uris ->
+        if (uris.isNullOrEmpty() || uris.size < 2) {
+            val msg = JSONObject().put("ok", false).put("error", "اختر ملفين PDF أو أكتر للدمج").toString()
+            val q = JSONObject.quote(msg)
+            runOnUiThread {
+                webView.evaluateJavascript("window.onMergeDone && window.onMergeDone($q);", null)
+            }
+            return@registerForActivityResult
+        }
+        Thread {
+            val res = mergePdfUrisInternal(uris)
+            val q = JSONObject.quote(res.toString())
+            runOnUiThread {
+                webView.evaluateJavascript("window.onMergeDone && window.onMergeDone($q);", null)
+            }
+        }.start()
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -168,26 +189,31 @@ class MainActivity : AppCompatActivity() {
         return uri.lastPathSegment?.substringAfterLast('/') ?: "document.pdf"
     }
 
+    private fun copyUriToFile(uri: Uri, dest: File): Boolean {
+        return try {
+            if (uri.scheme == "file" && uri.path != null) {
+                File(uri.path!!).inputStream().use { inp ->
+                    FileOutputStream(dest).use { out -> inp.copyTo(out) }
+                }
+            } else {
+                val inp = contentResolver.openInputStream(uri) ?: return false
+                inp.use { stream ->
+                    FileOutputStream(dest).use { out -> stream.copyTo(out) }
+                }
+            }
+            dest.length() > 0L
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     private fun openPdfFromUriInternal(uri: Uri): JSONObject {
         val res = JSONObject()
         try {
             val cacheFile = File(cacheDir, "rip_a_active.pdf")
-            if (uri.scheme == "file" && uri.path != null) {
-                File(uri.path!!).inputStream().use { inp ->
-                    FileOutputStream(cacheFile).use { out -> inp.copyTo(out) }
-                }
-            } else {
-                val inp = contentResolver.openInputStream(uri)
-                    ?: return res.put("ok", false).put("error", "تعذر قراءة الملف من الجهاز")
-                inp.use { stream ->
-                    FileOutputStream(cacheFile).use { out -> stream.copyTo(out) }
-                }
+            if (!copyUriToFile(uri, cacheFile)) {
+                return res.put("ok", false).put("error", "تعذر قراءة الملف من الجهاز")
             }
-
-            if (cacheFile.length() <= 0L) {
-                return res.put("ok", false).put("error", "الملف فارغ أو غير مدعوم")
-            }
-
             synchronized(pdfLock) {
                 closeCurrentPdf()
                 val pfd = ParcelFileDescriptor.open(cacheFile, ParcelFileDescriptor.MODE_READ_ONLY)
@@ -221,6 +247,79 @@ class MainActivity : AppCompatActivity() {
         }.start()
     }
 
+    private fun parsePageIndices(pagesCsv: String, maxPages: Int): ArrayList<Int> {
+        val indices = ArrayList<Int>()
+        for (part in pagesCsv.split(",", " ")) {
+            val p = part.trim()
+            if (p.isEmpty()) continue
+            if (p.contains("-")) {
+                val sp = p.split("-")
+                val a = sp.getOrNull(0)?.trim()?.toIntOrNull() ?: continue
+                val b = sp.getOrNull(1)?.trim()?.toIntOrNull() ?: continue
+                val step = if (a <= b) 1 else -1
+                var cur = a
+                while (true) {
+                    if (cur in 1..maxPages) indices.add(cur - 1)
+                    if (cur == b) break
+                    cur += step
+                }
+            } else {
+                val n = p.toIntOrNull()
+                if (n != null && n in 1..maxPages) indices.add(n - 1)
+            }
+        }
+        return indices
+    }
+
+    private fun mergePdfUrisInternal(uris: List<Uri>): JSONObject {
+        val res = JSONObject()
+        try {
+            val doc = PdfDocument()
+            var pageNum = 0
+            val tmp = File(cacheDir, "rip_a_merge_tmp.pdf")
+            for (u in uris) {
+                if (!copyUriToFile(u, tmp)) continue
+                val pfd = ParcelFileDescriptor.open(tmp, ParcelFileDescriptor.MODE_READ_ONLY)
+                val renderer = PdfRenderer(pfd)
+                for (i in 0 until renderer.pageCount) {
+                    val page = renderer.openPage(i)
+                    val w = 1100
+                    val h = ((page.height.toFloat() / page.width.toFloat()) * w).toInt().coerceAtLeast(200)
+                    val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                    Canvas(bmp).drawColor(Color.WHITE)
+                    page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_PRINT)
+                    page.close()
+
+                    pageNum++
+                    val info = PdfDocument.PageInfo.Builder(w, h, pageNum).create()
+                    val newPage = doc.startPage(info)
+                    newPage.canvas.drawBitmap(bmp, 0f, 0f, null)
+                    doc.finishPage(newPage)
+                    bmp.recycle()
+                }
+                renderer.close()
+                pfd.close()
+            }
+            if (pageNum == 0) {
+                doc.close()
+                return res.put("ok", false).put("error", "لم يتم العثور على صفحات للدمج")
+            }
+            val baos = ByteArrayOutputStream()
+            doc.writeTo(baos)
+            doc.close()
+            val outBytes = baos.toByteArray()
+            val saved = saveBytesToDownloads("RIP_A_merged_${System.currentTimeMillis()}.pdf", outBytes, "application/pdf")
+            if (saved.isEmpty()) {
+                res.put("ok", false).put("error", "تعذر حفظ الملف المدمج")
+            } else {
+                res.put("ok", true).put("path", saved).put("pages", pageNum).put("size", outBytes.size)
+            }
+        } catch (e: Exception) {
+            res.put("ok", false).put("error", e.message ?: "حدث خطأ أثناء الدمج")
+        }
+        return res
+    }
+
     private fun saveBytesToDownloads(filename: String, bytes: ByteArray, mimeType: String): String {
         val safeName = filename.replace(Regex("[^a-zA-Z0-9._\\-\\u0600-\\u06FF ]"), "_")
         return try {
@@ -244,6 +343,23 @@ class MainActivity : AppCompatActivity() {
         } catch (_: Exception) {
             ""
         }
+    }
+
+    private fun shareFileInternal(file: File, displayName: String) {
+        try {
+            val shareDir = File(cacheDir, "shared")
+            if (!shareDir.exists()) shareDir.mkdirs()
+            val safeName = displayName.replace(Regex("[^a-zA-Z0-9._\\-\\u0600-\\u06FF ]"), "_")
+            val target = File(shareDir, if (safeName.endsWith(".pdf", true)) safeName else "$safeName.pdf")
+            file.copyTo(target, overwrite = true)
+            val contentUri = FileProvider.getUriForFile(this, "$packageName.fileprovider", target)
+            val intent = Intent(Intent.ACTION_SEND).apply {
+                type = "application/pdf"
+                putExtra(Intent.EXTRA_STREAM, contentUri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivity(Intent.createChooser(intent, "مشاركة ملف PDF"))
+        } catch (_: Exception) {}
     }
 
     inner class AndroidBridge {
@@ -281,6 +397,31 @@ class MainActivity : AppCompatActivity() {
                     pickPdfLauncher.launch(arrayOf("application/pdf"))
                 } catch (_: Exception) {}
             }
+        }
+
+        @JavascriptInterface
+        fun pickPdfsToMerge() {
+            runOnUiThread {
+                try {
+                    mergePdfsLauncher.launch(arrayOf("application/pdf"))
+                } catch (_: Exception) {}
+            }
+        }
+
+        @JavascriptInterface
+        fun shareCurrentPdf(): Boolean {
+            val f = currentPdfFile ?: return false
+            if (!f.exists()) return false
+            runOnUiThread { shareFileInternal(f, currentPdfName) }
+            return true
+        }
+
+        @JavascriptInterface
+        fun sharePdfUri(uriString: String, name: String): Boolean {
+            val tmp = File(cacheDir, "rip_a_share_one.pdf")
+            if (!copyUriToFile(Uri.parse(uriString), tmp)) return false
+            runOnUiThread { shareFileInternal(tmp, name) }
+            return true
         }
 
         @JavascriptInterface
@@ -398,63 +539,114 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
-        fun extractPagesNative(pagesCsv: String, outName: String): String {
+        fun extractPagesNative(pagesCsv: String, outName: String, qualityMode: String): String {
             val res = JSONObject()
             synchronized(pdfLock) {
                 val renderer = currentRenderer ?: return res.put("ok", false).put("error", "افتح ملف PDF الأول").toString()
                 try {
-                    val indices = ArrayList<Int>()
-                    for (part in pagesCsv.split(",", " ")) {
-                        val p = part.trim()
-                        if (p.isEmpty()) continue
-                        if (p.contains("-")) {
-                            val sp = p.split("-")
-                            val a = sp.getOrNull(0)?.trim()?.toIntOrNull() ?: continue
-                            val b = sp.getOrNull(1)?.trim()?.toIntOrNull() ?: continue
-                            val step = if (a <= b) 1 else -1
-                            var cur = a
-                            while (true) {
-                                if (cur in 1..renderer.pageCount) indices.add(cur - 1)
-                                if (cur == b) break
-                                cur += step
-                            }
-                        } else {
-                            val n = p.toIntOrNull()
-                            if (n != null && n in 1..renderer.pageCount) indices.add(n - 1)
-                        }
-                    }
+                    val indices = parsePageIndices(pagesCsv, renderer.pageCount)
                     if (indices.isEmpty()) {
                         return res.put("ok", false).put("error", "اكتب أرقام صفحات صحيحة (مثال: 1-3,5)").toString()
+                    }
+                    val targetW = when (qualityMode) {
+                        "small" -> 780
+                        "high" -> 1360
+                        else -> 1040
+                    }
+                    val jpegQ = when (qualityMode) {
+                        "small" -> 65
+                        "high" -> 92
+                        else -> 80
                     }
                     val doc = PdfDocument()
                     for ((i, idx) in indices.withIndex()) {
                         val page = renderer.openPage(idx)
-                        val scale = 2
-                        val w = (page.width * scale).coerceAtMost(1400)
-                        val h = ((page.height.toFloat() / page.width.toFloat()) * w).toInt()
-                        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-                        Canvas(bmp).drawColor(Color.WHITE)
-                        page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_PRINT)
+                        val w = targetW
+                        val h = ((page.height.toFloat() / page.width.toFloat()) * w).toInt().coerceAtLeast(200)
+                        val rawBmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                        Canvas(rawBmp).drawColor(Color.WHITE)
+                        page.render(rawBmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_PRINT)
                         page.close()
+
+                        val jOut = ByteArrayOutputStream()
+                        rawBmp.compress(Bitmap.CompressFormat.JPEG, jpegQ, jOut)
+                        rawBmp.recycle()
+                        val jBytes = jOut.toByteArray()
+                        val compBmp = BitmapFactory.decodeByteArray(jBytes, 0, jBytes.size)
 
                         val pageInfo = PdfDocument.PageInfo.Builder(w, h, i + 1).create()
                         val newPage = doc.startPage(pageInfo)
-                        newPage.canvas.drawBitmap(bmp, 0f, 0f, null)
+                        newPage.canvas.drawBitmap(compBmp, 0f, 0f, null)
                         doc.finishPage(newPage)
-                        bmp.recycle()
+                        compBmp.recycle()
                     }
                     val baos = ByteArrayOutputStream()
                     doc.writeTo(baos)
                     doc.close()
+                    val outBytes = baos.toByteArray()
                     val finalName = if (outName.endsWith(".pdf", true)) outName else "$outName.pdf"
-                    val savedPath = saveBytesToDownloads(finalName, baos.toByteArray(), "application/pdf")
+                    val savedPath = saveBytesToDownloads(finalName, outBytes, "application/pdf")
                     if (savedPath.isEmpty()) {
                         res.put("ok", false).put("error", "تعذر حفظ الملف")
                     } else {
-                        res.put("ok", true).put("path", savedPath).put("count", indices.size)
+                        res.put("ok", true)
+                            .put("path", savedPath)
+                            .put("count", indices.size)
+                            .put("savedSize", outBytes.size)
+                            .put("originalSize", currentPdfSize)
                     }
                 } catch (e: Exception) {
                     res.put("ok", false).put("error", e.message ?: "حدث خطأ أثناء الاستخراج")
+                }
+            }
+            return res.toString()
+        }
+
+        @JavascriptInterface
+        fun exportLongImageNative(pagesCsv: String, outName: String): String {
+            val res = JSONObject()
+            synchronized(pdfLock) {
+                val renderer = currentRenderer ?: return res.put("ok", false).put("error", "افتح ملف PDF الأول").toString()
+                try {
+                    val indices = parsePageIndices(pagesCsv, renderer.pageCount)
+                    if (indices.isEmpty()) {
+                        return res.put("ok", false).put("error", "اكتب أرقام الصفحات (مثال: 1-5)").toString()
+                    }
+                    val capped = indices.take(15)
+                    val w = 960
+                    val bitmaps = ArrayList<Bitmap>()
+                    var totalH = 0
+                    for (idx in capped) {
+                        val page = renderer.openPage(idx)
+                        val h = ((page.height.toFloat() / page.width.toFloat()) * w).toInt().coerceAtLeast(200)
+                        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                        Canvas(bmp).drawColor(Color.WHITE)
+                        page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                        page.close()
+                        bitmaps.add(bmp)
+                        totalH += h
+                    }
+                    val stitched = Bitmap.createBitmap(w, totalH, Bitmap.Config.ARGB_8888)
+                    val canvas = Canvas(stitched)
+                    canvas.drawColor(Color.WHITE)
+                    var curY = 0f
+                    for (b in bitmaps) {
+                        canvas.drawBitmap(b, 0f, curY, null)
+                        curY += b.height
+                        b.recycle()
+                    }
+                    val out = ByteArrayOutputStream()
+                    stitched.compress(Bitmap.CompressFormat.JPEG, 86, out)
+                    stitched.recycle()
+                    val finalName = if (outName.endsWith(".jpg", true)) outName else "$outName.jpg"
+                    val savedPath = saveBytesToDownloads(finalName, out.toByteArray(), "image/jpeg")
+                    if (savedPath.isEmpty()) {
+                        res.put("ok", false).put("error", "تعذر حفظ الصورة الطويلة")
+                    } else {
+                        res.put("ok", true).put("path", savedPath).put("count", capped.size)
+                    }
+                } catch (e: Exception) {
+                    res.put("ok", false).put("error", e.message ?: "تعذر إنشاء الصورة الطويلة")
                 }
             }
             return res.toString()
@@ -467,8 +659,8 @@ class MainActivity : AppCompatActivity() {
                 val arr = JSONArray(imagesJson)
                 if (arr.length() == 0) return res.put("ok", false).put("error", "اختر صورة واحدة على الأقل").toString()
                 val doc = PdfDocument()
-                val pageW = 1240
-                val pageH = 1754
+                val pageW = 1080
+                val pageH = 1528
                 for (i in 0 until arr.length()) {
                     val dataUrl = arr.getString(i)
                     val b64 = dataUrl.substringAfter("base64,", dataUrl)
@@ -477,7 +669,7 @@ class MainActivity : AppCompatActivity() {
                     val pageInfo = PdfDocument.PageInfo.Builder(pageW, pageH, i + 1).create()
                     val page = doc.startPage(pageInfo)
                     page.canvas.drawColor(Color.WHITE)
-                    val pad = 40
+                    val pad = 32
                     val availW = pageW - pad * 2
                     val availH = pageH - pad * 2
                     val ratio = minOf(availW.toFloat() / bmp.width, availH.toFloat() / bmp.height)
