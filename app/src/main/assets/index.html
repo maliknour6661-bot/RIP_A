@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>RIP_A — استوديو PDF وملفات التلفون</title>
+<title>RIP_A — ملفات PDF على التلفون</title>
 <style>
 :root{--bg:#000;--card:#111;--bdr:#262626;--txt:#fafafa;--mut:#a1a1aa;--btn:#fff;--btnt:#000}
 .light{--bg:#f4f4f5;--card:#fff;--bdr:#e4e4e7;--txt:#09090b;--mut:#52525b;--btn:#09090b;--btnt:#fff}
@@ -16,15 +16,14 @@ header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px
 .btn.pri{background:var(--btn);color:var(--btnt);border-color:var(--btn)}
 main{padding:14px;max-width:860px;margin:0 auto}
 .card{background:var(--card);border:1px solid var(--bdr);border-radius:18px;padding:14px;margin-bottom:12px}
+.hero{padding:0;overflow:hidden;border-radius:18px;border:1px solid var(--bdr);background:var(--card);margin-bottom:12px}
+.hero svg{display:block;width:100%;height:auto}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
-.stat{background:var(--bg);border:1px solid var(--bdr);border-radius:12px;padding:8px;text-align:center}
-.stat b{display:block;font-size:16px}
-.stat span{font-size:10px;color:var(--mut)}
+.stats{display:grid;grid-template-columns:1fr;gap:8px;margin:10px 0}
+.stat{background:var(--bg);border:1px solid var(--bdr);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:18px}
+.stat span{font-size:11px;color:var(--mut)}
 input,select,textarea{width:100%;background:var(--bg);color:var(--txt);border:1px solid var(--bdr);border-radius:12px;padding:10px;font-size:13px}
-.pills{display:flex;gap:6px;overflow-x:auto;padding:6px 0}
-.pill{padding:7px 14px;border-radius:99px;border:1px solid var(--bdr);background:var(--card);color:var(--txt);font-size:12px;font-weight:700;white-space:nowrap}
-.pill.act{background:var(--btn);color:var(--btnt)}
 .fitem{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--bdr);margin-bottom:8px;cursor:pointer}
 .fbadge{width:42px;height:42px;border-radius:12px;background:var(--bg);border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:10px;flex-shrink:0}
 .fmeta{flex:1;min-width:0}
@@ -48,26 +47,41 @@ canvas{max-width:100%;border-radius:12px;background:#fff;display:block;margin:8p
 </header>
 <main>
   <section id="tab-phone" class="tab act">
+    <div class="hero">
+      <svg viewBox="0 0 640 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RIP_A PDF Studio">
+        <rect x="0" y="0" width="640" height="160" fill="var(--card)"/>
+        <rect x="16" y="16" width="608" height="128" rx="20" fill="var(--bg)" stroke="var(--bdr)" stroke-width="1.5"/>
+        <circle cx="56" cy="40" r="2" fill="var(--bdr)"/>
+        <circle cx="80" cy="40" r="2" fill="var(--bdr)"/>
+        <circle cx="104" cy="40" r="2" fill="var(--bdr)"/>
+        <circle cx="56" cy="120" r="2" fill="var(--bdr)"/>
+        <circle cx="80" cy="120" r="2" fill="var(--bdr)"/>
+        <circle cx="104" cy="120" r="2" fill="var(--bdr)"/>
+        <g transform="translate(500,32)">
+          <rect x="0" y="0" width="76" height="96" rx="12" fill="var(--btn)"/>
+          <path d="M22 18h20l14 14v42a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4V22a4 4 0 0 1 4-4z" fill="var(--btnt)"/>
+          <path d="M42 18v14h14z" fill="var(--mut)"/>
+          <rect x="26" y="42" width="22" height="4" rx="2" fill="var(--btn)"/>
+          <rect x="26" y="52" width="22" height="4" rx="2" fill="var(--btn)"/>
+          <rect x="26" y="62" width="14" height="4" rx="2" fill="var(--btn)"/>
+          <text x="38" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="900" fill="var(--btnt)">PDF</text>
+        </g>
+        <g transform="translate(46,56)">
+          <text x="0" y="28" font-family="system-ui,sans-serif" font-size="38" font-weight="900" letter-spacing="2" fill="var(--txt)">RIP_A</text>
+          <text x="0" y="54" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--mut)">PDF Studio • قارئ ومدير ملفات PDF</text>
+        </g>
+      </svg>
+    </div>
     <div class="card">
       <div class="row" style="justify-content:space-between">
-        <div><div style="font-weight:900;font-size:16px">ملفات التلفون المدعومة</div><div style="font-size:11px;color:var(--mut)">PDF • Word • Excel • صور — اضغط على أي ملف لفتحه فوراً</div></div>
-        <button class="btn pri" id="btnPickLocal">اختيار ملف</button>
-        <input id="filePicker" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,image/*" hidden>
+        <div><div style="font-weight:900;font-size:16px">ملفات PDF على التلفون</div><div style="font-size:11px;color:var(--mut)">يعرض ملفات PDF فقط — اضغط على أي ملف لفتحه فوراً</div></div>
+        <button class="btn pri" id="btnPickLocal">اختيار ملف PDF</button>
+        <input id="filePicker" type="file" multiple accept=".pdf,application/pdf" hidden>
       </div>
       <div class="stats">
-        <div class="stat"><b id="cPdf">0</b><span>PDF</span></div>
-        <div class="stat"><b id="cWord">0</b><span>Word</span></div>
-        <div class="stat"><b id="cExcel">0</b><span>Excel</span></div>
-        <div class="stat"><b id="cImg">0</b><span>صور</span></div>
+        <div class="stat"><b id="cPdf">0</b><span>ملفات PDF</span></div>
       </div>
-      <input id="qSearch" placeholder="ابحث باسم الملف على التلفون...">
-      <div class="pills">
-        <button class="pill act" data-f="all">الكل</button>
-        <button class="pill" data-f="pdf">PDF</button>
-        <button class="pill" data-f="word">وورد</button>
-        <button class="pill" data-f="excel">إكسل</button>
-        <button class="pill" data-f="image">صور</button>
-      </div>
+      <input id="qSearch" placeholder="ابحث باسم ملف PDF على التلفون...">
     </div>
     <div id="fileList"></div>
   </section>
@@ -78,7 +92,7 @@ canvas{max-width:100%;border-radius:12px;background:#fff;display:block;margin:8p
         <b id="openName">لا يوجد ملف مفتوح</b>
         <button class="btn pri" id="btnPrint">طباعة / حفظ PDF</button>
       </div>
-      <div id="viewerBox" style="min-height:260px;font-size:13px;line-height:1.7;white-space:pre-wrap;overflow:auto">اختر ملفاً من واجهة "ملفات التلفون" لفتحه هنا.</div>
+      <div id="viewerBox" style="min-height:260px;font-size:13px;line-height:1.7;white-space:pre-wrap;overflow:auto">اختر ملف PDF من واجهة "ملفات PDF على التلفون" لفتحه هنا.</div>
     </div>
   </section>
 
@@ -115,14 +129,14 @@ canvas{max-width:100%;border-radius:12px;background:#fff;display:block;margin:8p
       <label style="font-size:12px;color:var(--mut)">المظهر</label>
       <select id="selTheme" style="margin:6px 0 12px"><option value="dark">ليلي (أسود)</option><option value="light">نهاري (أبيض)</option></select>
       <label style="font-size:12px;color:var(--mut)">الفتح التلقائي لملفات PDF على الأندرويد</label>
-      <p style="font-size:12px;color:var(--mut);margin:6px 0">التطبيق مسجّل لفتح ملفات PDF و Word و Excel تلقائياً — عند الضغط على أي ملف في هاتفك اختر RIP_A واضغط "دائماً".</p>
+      <p style="font-size:12px;color:var(--mut);margin:6px 0">التطبيق مسجّل لفتح ملفات PDF تلقائياً — عند الضغط على أي ملف PDF في هاتفك اختر RIP_A واضغط "دائماً".</p>
       <button class="btn pri" id="btnSaveSet" style="width:100%">حفظ الإعدادات</button>
     </div>
   </section>
 </main>
 
 <nav class="bot">
-  <button class="act" data-t="phone">ملفات التلفون</button>
+  <button class="act" data-t="phone">ملفات PDF على التلفون</button>
   <button data-t="viewer">العارض</button>
   <button data-t="scan">سكانر</button>
   <button data-t="sign">توقيع</button>
@@ -132,9 +146,9 @@ canvas{max-width:100%;border-radius:12px;background:#fff;display:block;margin:8p
 
 <script>
 const $=id=>document.getElementById(id);
-let files=[],curFilter='all',curImg=null;
+let files=[],curImg=null;
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
-function catOf(n){const e=(n.split('.').pop()||'').toLowerCase();if(e==='pdf')return'pdf';if(['doc','docx','txt'].includes(e))return'word';if(['xls','xlsx','csv'].includes(e))return'excel';if(['jpg','jpeg','png','webp'].includes(e))return'image';return null}
+function isPdfName(n){return String(n||'').toLowerCase().endsWith('.pdf')}
 function sz(b){return b>1048576?(b/1048576).toFixed(1)+' MB':Math.round((b||0)/1024)+' KB'}
 function go(t){document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('act',s.id==='tab-'+t));document.querySelectorAll('nav.bot button').forEach(b=>b.classList.toggle('act',b.dataset.t===t))}
 document.querySelectorAll('nav.bot button').forEach(b=>b.onclick=()=>go(b.dataset.t));
@@ -143,53 +157,54 @@ $('btnSaveSet').onclick=()=>{const v=$('selTheme').value;document.body.classList
 try{if(localStorage.getItem('rip_t')==='light'){document.body.classList.add('light');$('selTheme').value='light'}}catch(e){}
 
 function renderList(){
-  let c={pdf:0,word:0,excel:0,image:0};
-  files.forEach(f=>{if(c[f.cat]!==undefined)c[f.cat]++});
-  $('cPdf').textContent=c.pdf;$('cWord').textContent=c.word;$('cExcel').textContent=c.excel;$('cImg').textContent=c.image;
+  const pdfFiles=files.filter(f=>isPdfName(f.name));
+  $('cPdf').textContent=pdfFiles.length;
   const q=$('qSearch').value.trim().toLowerCase();
-  const list=files.filter(f=>(curFilter==='all'||f.cat===curFilter)&&(!q||f.name.toLowerCase().includes(q)));
-  $('fileList').innerHTML=list.length?list.map((f,i)=>`<div class="fitem" data-i="${files.indexOf(f)}"><div class="fbadge">${f.cat.toUpperCase()}</div><div class="fmeta"><div class="fname">${f.name}</div><div class="fsub">${f.folder||'التلفون'} • ${sz(f.size)}</div></div><button class="btn pri">فتح</button></div>`).join(''):'<div class="card" style="text-align:center;color:var(--mut)">لا توجد ملفات مطابقة — اضغط "تحديث" أو "اختيار ملف"</div>';
+  const list=pdfFiles.filter(f=>!q||f.name.toLowerCase().includes(q));
+  $('fileList').innerHTML=list.length?list.map(f=>`<div class="fitem" data-i="${files.indexOf(f)}"><div class="fbadge">PDF</div><div class="fmeta"><div class="fname">${f.name}</div><div class="fsub">${f.folder||'التلفون'} • ${sz(f.size)}</div></div><button class="btn pri">فتح</button></div>`).join(''):'<div class="card" style="text-align:center;color:var(--mut)">لا توجد ملفات PDF مطابقة — اضغط "تحديث" أو "اختيار ملف PDF"</div>';
 }
 
 function scanDevice(){
   if(window.AndroidBridge&&AndroidBridge.scanPhoneFiles){
     try{
       const arr=JSON.parse(AndroidBridge.scanPhoneFiles()||'[]');
-      files=arr.map(x=>({name:x.name,size:x.size,folder:x.folder,uri:x.uri,cat:catOf(x.name)||'pdf',src:'android'}));
-      renderList();toast('تم فحص '+files.length+' ملف على التلفون');return;
+      files=arr.filter(x=>isPdfName(x.name)).map(x=>({name:x.name,size:x.size,folder:x.folder,uri:x.uri,cat:'pdf',src:'android'}));
+      renderList();toast('تم فحص '+files.length+' ملف PDF على التلفون');return;
     }catch(e){}
   }
   renderList();
 }
 $('btnRefresh').onclick=scanDevice;
 $('qSearch').oninput=renderList;
-document.querySelectorAll('.pill').forEach(p=>p.onclick=()=>{curFilter=p.dataset.f;document.querySelectorAll('.pill').forEach(x=>x.classList.toggle('act',x===p));renderList()});
 $('btnPickLocal').onclick=()=>$('filePicker').click();
-$('filePicker').onchange=e=>{Array.from(e.target.files).forEach(f=>{const c=catOf(f.name);if(c)files.unshift({name:f.name,size:f.size,folder:'ملفات الجهاز',file:f,cat:c,src:'local'})});renderList();toast('تمت إضافة الملفات')};
+$('filePicker').onchange=e=>{
+  let added=0;
+  Array.from(e.target.files).forEach(f=>{
+    if(isPdfName(f.name)||f.type==='application/pdf'){
+      files.unshift({name:f.name,size:f.size,folder:'ملفات الجهاز',file:f,cat:'pdf',src:'local'});
+      added++;
+    }
+  });
+  renderList();
+  toast(added?'تمت إضافة '+added+' ملف PDF':'يرجى اختيار ملفات PDF فقط');
+};
 
-function showOpened(name,cat,b64){
+function showOpened(name,b64){
   $('openName').textContent=name;
   const box=$('viewerBox');
-  if(cat==='image'){
-    const img=new Image();img.onload=()=>{curImg=img;drawScan('orig');go('scan')};img.src='data:image/*;base64,'+b64;return;
-  }
-  if(cat==='pdf'){
-    box.innerHTML=`<iframe src="data:application/pdf;base64,${b64}" style="width:100%;height:70vh;border:0;border-radius:12px"></iframe>`;
-    go('viewer');return;
-  }
-  try{box.textContent=new TextDecoder('utf-8').decode(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)))}catch(e){box.textContent='تم فتح الملف: '+name}
+  box.innerHTML=`<iframe src="data:application/pdf;base64,${b64}" style="width:100%;height:70vh;border:0;border-radius:12px"></iframe>`;
   go('viewer');
 }
 
 $('fileList').onclick=async e=>{
   const el=e.target.closest('.fitem');if(!el)return;
-  const f=files[+el.dataset.i];if(!f)return;
-  if(f.src==='android'&&window.AndroidBridge){showOpened(f.name,f.cat,AndroidBridge.readFileBase64(f.uri));return}
+  const f=files[+el.dataset.i];if(!f||!isPdfName(f.name))return;
+  if(f.src==='android'&&window.AndroidBridge){showOpened(f.name,AndroidBridge.readFileBase64(f.uri));return}
   if(f.src==='local'&&f.file){
-    const r=new FileReader();r.onload=()=>{const b64=String(r.result).split(',')[1]||'';showOpened(f.name,f.cat,b64)};r.readAsDataURL(f.file);
+    const r=new FileReader();r.onload=()=>{const b64=String(r.result).split(',')[1]||'';showOpened(f.name,b64)};r.readAsDataURL(f.file);
   }
 };
-window.openFromAndroidIntent=(name,b64)=>{showOpened(name,catOf(name)||'pdf',b64);toast('تم فتح '+name)};
+window.openFromAndroidIntent=(name,b64)=>{showOpened(name,b64);toast('تم فتح '+name)};
 $('btnPrint').onclick=()=>window.print();
 
 function drawScan(mode){
