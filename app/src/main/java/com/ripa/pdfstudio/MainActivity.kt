@@ -77,7 +77,7 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun scanPhoneFiles(): String {
             val arr = JSONArray()
-            val exts = setOf("pdf", "doc", "docx", "xls", "xlsx", "csv", "txt", "jpg", "jpeg", "png", "webp")
+            val exts = setOf("pdf")
             val projection = arrayOf(MediaStore.Files.FileColumns._ID, MediaStore.Files.FileColumns.DISPLAY_NAME, MediaStore.Files.FileColumns.SIZE, MediaStore.Files.FileColumns.RELATIVE_PATH)
             val uri = MediaStore.Files.getContentUri("external")
             try {
