@@ -1,233 +1,846 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>RIP_A — ملفات PDF على التلفون</title>
-<style>
-:root{--bg:#000;--card:#111;--bdr:#262626;--txt:#fafafa;--mut:#a1a1aa;--btn:#fff;--btnt:#000}
-.light{--bg:#f4f4f5;--card:#fff;--bdr:#e4e4e7;--txt:#09090b;--mut:#52525b;--btn:#09090b;--btnt:#fff}
-*{box-sizing:border-box;font-family:system-ui,-apple-system,Tahoma,sans-serif}
-body{margin:0;background:var(--bg);color:var(--txt);padding-bottom:74px;transition:.2s}
-header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--bdr);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px}
-.logo{width:34px;height:34px;border-radius:10px;background:var(--btn);color:var(--btnt);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900}
-.btn{border:1px solid var(--bdr);background:var(--card);color:var(--txt);padding:8px 12px;border-radius:12px;font-weight:700;font-size:12px;cursor:pointer}
-.btn.pri{background:var(--btn);color:var(--btnt);border-color:var(--btn)}
-main{padding:14px;max-width:860px;margin:0 auto}
-.card{background:var(--card);border:1px solid var(--bdr);border-radius:18px;padding:14px;margin-bottom:12px}
-.hero{padding:0;overflow:hidden;border-radius:18px;border:1px solid var(--bdr);background:var(--card);margin-bottom:12px}
-.hero svg{display:block;width:100%;height:auto}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.stats{display:grid;grid-template-columns:1fr;gap:8px;margin:10px 0}
-.stat{background:var(--bg);border:1px solid var(--bdr);border-radius:12px;padding:10px;text-align:center}
-.stat b{display:block;font-size:18px}
-.stat span{font-size:11px;color:var(--mut)}
-input,select,textarea{width:100%;background:var(--bg);color:var(--txt);border:1px solid var(--bdr);border-radius:12px;padding:10px;font-size:13px}
-.fitem{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--bdr);margin-bottom:8px;cursor:pointer}
-.fbadge{width:42px;height:42px;border-radius:12px;background:var(--bg);border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:10px;flex-shrink:0}
-.fmeta{flex:1;min-width:0}
-.fname{font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fsub{font-size:11px;color:var(--mut);margin-top:2px}
-.tab{display:none}.tab.act{display:block}
-nav.bot{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--bdr);display:flex;justify-content:space-around;padding:8px 4px;z-index:30}
-nav.bot button{background:none;border:none;color:var(--mut);font-size:11px;font-weight:700;padding:6px 10px;border-radius:10px}
-nav.bot button.act{background:var(--btn);color:var(--btnt)}
-canvas{max-width:100%;border-radius:12px;background:#fff;display:block;margin:8px auto}
-.toast{position:fixed;bottom:76px;left:14px;right:14px;background:var(--btn);color:var(--btnt);padding:10px 14px;border-radius:12px;font-weight:700;font-size:12px;text-align:center;display:none;z-index:50}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RIP_A — PDF Studio</title>
+  <style>
+    :root {
+      --bg: #f4f4f5;
+      --surface: #ffffff;
+      --surface-2: #e4e4e7;
+      --text: #09090b;
+      --muted: #52525b;
+      --border: #d4d4d8;
+      --accent: #09090b;
+      --accent-text: #ffffff;
+      --font-scale: 1;
+    }
+    html.dark {
+      --bg: #000000;
+      --surface: #0f0f12;
+      --surface-2: #1c1c21;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --border: #27272a;
+      --accent: #ffffff;
+      --accent-text: #09090b;
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Tajawal', 'Cairo', 'Noto Sans Arabic', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      font-size: calc(14px * var(--font-scale));
+      line-height: 1.5;
+    }
+    body {
+      min-height: 100vh;
+      padding-bottom: 78px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--accent-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: -0.5px;
+      flex-shrink: 0;
+    }
+    .brand-text {
+      min-width: 0;
+      overflow: hidden;
+    }
+    .brand-title {
+      margin: 0;
+      font-size: 1.15em;
+      font-weight: 900;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      margin: 0;
+      font-size: 0.78em;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hdr-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      height: 36px;
+      min-width: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-family: inherit;
+      font-size: 0.85em;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 0.92em;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      max-width: 100%;
+    }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 0.9em;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      max-width: 100%;
+    }
+    main {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+    .view { display: none; width: 100%; }
+    .view.active { display: block; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      width: 100%;
+      overflow: hidden;
+    }
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      overflow: hidden;
+    }
+    .hero-copy {
+      min-width: 0;
+      flex: 1;
+    }
+    .hero-badge {
+      display: inline-block;
+      font-size: 0.75em;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .hero-title {
+      margin: 0 0 4px;
+      font-size: 1.15em;
+      font-weight: 900;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+    .hero-desc {
+      margin: 0 0 10px;
+      font-size: 0.85em;
+      color: var(--muted);
+      word-break: break-word;
+    }
+    .hero-art {
+      width: 82px;
+      height: 82px;
+      flex-shrink: 0;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+    .search-input, .text-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92em;
+      outline: none;
+    }
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+    .file-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      text-align: right;
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .file-item:active { opacity: 0.75; }
+    .pdf-pill {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--accent);
+      color: var(--accent-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+    .file-meta {
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+    }
+    .file-name {
+      font-weight: 800;
+      font-size: 0.95em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+    }
+    .file-sub {
+      font-size: 0.78em;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+      margin-top: 2px;
+    }
+    .viewer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .viewer-stage {
+      width: 100%;
+      min-height: 55vh;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .viewer-stage img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      display: block;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.25);
+    }
+    .viewer-stage img.night-invert {
+      filter: invert(0.92) hue-rotate(180deg);
+    }
+    .empty-state {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--muted);
+    }
+    .section-title {
+      margin: 0 0 8px;
+      font-size: 1em;
+      font-weight: 900;
+    }
+    .muted { color: var(--muted); font-size: 0.85em; margin: 0 0 10px; }
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-label { min-width: 0; flex: 1; font-weight: 700; font-size: 0.92em; }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px;
+      width: 100%;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.75em;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 2px;
+      border-radius: 10px;
+      cursor: pointer;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .nav-btn span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .nav-btn.active {
+      color: var(--text);
+      background: var(--surface-2);
+    }
+    #toast {
+      position: fixed;
+      top: 64px;
+      left: 14px;
+      right: 14px;
+      max-width: 420px;
+      margin: 0 auto;
+      z-index: 60;
+      background: var(--accent);
+      color: var(--accent-text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.88em;
+      text-align: center;
+      display: none;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+    #sigPad {
+      width: 100%;
+      height: 170px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      touch-action: none;
+      display: block;
+    }
+  </style>
 </head>
 <body>
-<header>
-  <div class="brand"><div class="logo">RIP</div><span>RIP_A</span></div>
-  <div class="row">
-    <button class="btn" id="btnTheme">نهاري / ليلي</button>
-    <button class="btn pri" id="btnRefresh">تحديث</button>
-  </div>
-</header>
-<main>
-  <section id="tab-phone" class="tab act">
-    <div class="hero">
-      <svg viewBox="0 0 640 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RIP_A PDF Studio">
-        <rect x="0" y="0" width="640" height="160" fill="var(--card)"/>
-        <rect x="16" y="16" width="608" height="128" rx="20" fill="var(--bg)" stroke="var(--bdr)" stroke-width="1.5"/>
-        <circle cx="56" cy="40" r="2" fill="var(--bdr)"/>
-        <circle cx="80" cy="40" r="2" fill="var(--bdr)"/>
-        <circle cx="104" cy="40" r="2" fill="var(--bdr)"/>
-        <circle cx="56" cy="120" r="2" fill="var(--bdr)"/>
-        <circle cx="80" cy="120" r="2" fill="var(--bdr)"/>
-        <circle cx="104" cy="120" r="2" fill="var(--bdr)"/>
-        <g transform="translate(500,32)">
-          <rect x="0" y="0" width="76" height="96" rx="12" fill="var(--btn)"/>
-          <path d="M22 18h20l14 14v42a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4V22a4 4 0 0 1 4-4z" fill="var(--btnt)"/>
-          <path d="M42 18v14h14z" fill="var(--mut)"/>
-          <rect x="26" y="42" width="22" height="4" rx="2" fill="var(--btn)"/>
-          <rect x="26" y="52" width="22" height="4" rx="2" fill="var(--btn)"/>
-          <rect x="26" y="62" width="14" height="4" rx="2" fill="var(--btn)"/>
-          <text x="38" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="900" fill="var(--btnt)">PDF</text>
-        </g>
-        <g transform="translate(46,56)">
-          <text x="0" y="28" font-family="system-ui,sans-serif" font-size="38" font-weight="900" letter-spacing="2" fill="var(--txt)">RIP_A</text>
-          <text x="0" y="54" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--mut)">PDF Studio • قارئ ومدير ملفات PDF</text>
-        </g>
-      </svg>
-    </div>
-    <div class="card">
-      <div class="row" style="justify-content:space-between">
-        <div><div style="font-weight:900;font-size:16px">ملفات PDF على التلفون</div><div style="font-size:11px;color:var(--mut)">يعرض ملفات PDF فقط — اضغط على أي ملف لفتحه فوراً</div></div>
-        <button class="btn pri" id="btnPickLocal">اختيار ملف PDF</button>
-        <input id="filePicker" type="file" multiple accept=".pdf,application/pdf" hidden>
+  <header>
+    <div class="brand">
+      <div class="brand-icon">RIP</div>
+      <div class="brand-text">
+        <h1 class="brand-title">RIP_A</h1>
+        <p class="brand-sub">قارئ وأدوات PDF الاحترافي</p>
       </div>
-      <div class="stats">
-        <div class="stat"><b id="cPdf">0</b><span>ملفات PDF</span></div>
-      </div>
-      <input id="qSearch" placeholder="ابحث باسم ملف PDF على التلفون...">
     </div>
-    <div id="fileList"></div>
-  </section>
-
-  <section id="tab-viewer" class="tab">
-    <div class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:8px">
-        <b id="openName">لا يوجد ملف مفتوح</b>
-        <button class="btn pri" id="btnPrint">طباعة / حفظ PDF</button>
-      </div>
-      <div id="viewerBox" style="min-height:260px;font-size:13px;line-height:1.7;white-space:pre-wrap;overflow:auto">اختر ملف PDF من واجهة "ملفات PDF على التلفون" لفتحه هنا.</div>
+    <div class="hdr-actions">
+      <button id="btnPickTop" class="icon-btn" type="button">فتح PDF</button>
+      <button id="btnTheme" class="icon-btn" type="button" aria-label="تبديل الثيم">☀️</button>
     </div>
-  </section>
+  </header>
 
-  <section id="tab-scan" class="tab">
-    <div class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px">
-        <b>محسّن جودة الصور (Scanner HD)</b>
-        <button class="btn pri" id="btnPickImg">اختر صورة</button>
-        <input id="imgPicker" type="file" accept="image/*" hidden>
+  <div id="toast"></div>
+
+  <main>
+    <section id="view-phone" class="view active">
+      <div class="hero-card">
+        <div class="hero-copy">
+          <span class="hero-badge">PDF ONLY • OFFLINE</span>
+          <h2 class="hero-title">ملفات PDF على التلفون</h2>
+          <p class="hero-desc">افتح أي ملف PDF فوراً بدون إنترنت وبدون زحمة الصور.</p>
+          <div class="row">
+            <button id="btnPickHero" class="btn-primary" type="button">اختر ملف PDF</button>
+            <button id="btnRefresh" class="btn-secondary" type="button">تحديث</button>
+          </div>
+        </div>
+        <svg class="hero-art" viewBox="0 0 108 108" aria-hidden="true">
+          <rect x="4" y="4" width="100" height="100" rx="22" fill="var(--surface-2)" stroke="var(--border)" stroke-width="2"/>
+          <path d="M32 22h28l16 16v46a5 5 0 0 1-5 5H32a5 5 0 0 1-5-5V27a5 5 0 0 1 5-5z" fill="var(--accent)"/>
+          <path d="M60 22v16h16z" fill="var(--muted)"/>
+          <rect x="37" y="50" width="28" height="5" rx="2.5" fill="var(--accent-text)"/>
+          <rect x="37" y="61" width="28" height="5" rx="2.5" fill="var(--accent-text)"/>
+          <rect x="37" y="72" width="18" height="5" rx="2.5" fill="var(--accent-text)"/>
+        </svg>
       </div>
-      <div class="row" style="margin-bottom:8px">
-        <button class="btn" data-p="orig">الأصلي</button>
-        <button class="btn" data-p="magic">تحسين ذكي</button>
-        <button class="btn" data-p="bw">سكانر أبيض وأسود</button>
-        <button class="btn pri" id="btnSaveImg">حفظ الصورة</button>
+
+      <div id="permBanner" class="card" style="display:none;">
+        <p class="section-title">إظهار كل ملفات PDF تلقائياً</p>
+        <p class="muted">امنح RIP_A إذن الوصول للملفات عشان يقرأ كل ملفات PDF في التحميلات وواتساب تلقائياً.</p>
+        <button id="btnGrantPerm" class="btn-primary" type="button" style="width:100%;">منح إذن ملفات التلفون</button>
       </div>
-      <canvas id="scanCanvas" width="320" height="200"></canvas>
-    </div>
-  </section>
 
-  <section id="tab-sign" class="tab">
-    <div class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:8px">
-        <b>لوحة التوقيع الإلكتروني</b>
-        <div class="row"><button class="btn" id="btnClrSig">مسح</button><button class="btn pri" id="btnSaveSig">حفظ التوقيع</button></div>
+      <div class="card" style="padding:10px 12px;">
+        <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+          <strong style="font-size:0.92em;">ملفات PDF الموجودة</strong>
+          <span id="pdfCount" class="hero-badge" style="margin:0;">0 ملف</span>
+        </div>
+        <input id="searchPdf" class="search-input" type="search" placeholder="ابحث باسم ملف PDF..." />
       </div>
-      <canvas id="sigCanvas" width="600" height="240" style="touch-action:none"></canvas>
-    </div>
-  </section>
 
-  <section id="tab-settings" class="tab">
-    <div class="card">
-      <h3 style="margin:0 0 10px">إعدادات RIP_A</h3>
-      <label style="font-size:12px;color:var(--mut)">المظهر</label>
-      <select id="selTheme" style="margin:6px 0 12px"><option value="dark">ليلي (أسود)</option><option value="light">نهاري (أبيض)</option></select>
-      <label style="font-size:12px;color:var(--mut)">الفتح التلقائي لملفات PDF على الأندرويد</label>
-      <p style="font-size:12px;color:var(--mut);margin:6px 0">التطبيق مسجّل لفتح ملفات PDF تلقائياً — عند الضغط على أي ملف PDF في هاتفك اختر RIP_A واضغط "دائماً".</p>
-      <button class="btn pri" id="btnSaveSet" style="width:100%">حفظ الإعدادات</button>
-    </div>
-  </section>
-</main>
+      <div id="pdfList" class="file-list"></div>
+    </section>
 
-<nav class="bot">
-  <button class="act" data-t="phone">ملفات PDF على التلفون</button>
-  <button data-t="viewer">العارض</button>
-  <button data-t="scan">سكانر</button>
-  <button data-t="sign">توقيع</button>
-  <button data-t="settings">إعدادات</button>
-</nav>
-<div class="toast" id="toast"></div>
+    <section id="view-viewer" class="view">
+      <div class="card" style="padding:10px 12px;">
+        <div class="viewer-bar">
+          <div style="min-width:0; flex:1;">
+            <strong id="vTitle" class="file-name">لم يتم فتح ملف بعد</strong>
+            <span id="vMeta" class="file-sub">اختر ملف PDF من التلفون للعرض</span>
+          </div>
+          <button id="btnPickViewer" class="btn-primary" type="button" style="padding:8px 12px;">فتح PDF</button>
+        </div>
+        <div class="viewer-bar" style="margin-bottom:0;">
+          <div class="row" style="width:auto;">
+            <button id="btnPrev" class="icon-btn" type="button">السابق</button>
+            <span id="vPageInfo" style="font-weight:800; font-size:0.88em; padding:0 4px;">0 / 0</span>
+            <button id="btnNext" class="icon-btn" type="button">التالي</button>
+          </div>
+          <div class="row" style="width:auto;">
+            <button id="btnZoomOut" class="icon-btn" type="button">−</button>
+            <button id="btnZoomIn" class="icon-btn" type="button">+</button>
+            <button id="btnNightRead" class="icon-btn" type="button">عكس</button>
+          </div>
+        </div>
+      </div>
 
-<script>
-const $=id=>document.getElementById(id);
-let files=[],curImg=null;
-function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
-function isPdfName(n){return String(n||'').toLowerCase().endsWith('.pdf')}
-function sz(b){return b>1048576?(b/1048576).toFixed(1)+' MB':Math.round((b||0)/1024)+' KB'}
-function go(t){document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('act',s.id==='tab-'+t));document.querySelectorAll('nav.bot button').forEach(b=>b.classList.toggle('act',b.dataset.t===t))}
-document.querySelectorAll('nav.bot button').forEach(b=>b.onclick=()=>go(b.dataset.t));
-$('btnTheme').onclick=()=>{document.body.classList.toggle('light');try{localStorage.setItem('rip_t',document.body.classList.contains('light')?'light':'dark')}catch(e){}};
-$('btnSaveSet').onclick=()=>{const v=$('selTheme').value;document.body.classList.toggle('light',v==='light');try{localStorage.setItem('rip_t',v)}catch(e){}toast('تم حفظ الإعدادات')};
-try{if(localStorage.getItem('rip_t')==='light'){document.body.classList.add('light');$('selTheme').value='light'}}catch(e){}
+      <div id="viewerStage" class="viewer-stage">
+        <div class="empty-state">
+          <p style="font-weight:800; margin:0 0 6px;">لا يوجد ملف PDF مفتوح</p>
+          <p style="margin:0;">اضغط على أي ملف PDF من قائمة التلفون أو زر «فتح PDF».</p>
+        </div>
+      </div>
+    </section>
 
-function renderList(){
-  const pdfFiles=files.filter(f=>isPdfName(f.name));
-  $('cPdf').textContent=pdfFiles.length;
-  const q=$('qSearch').value.trim().toLowerCase();
-  const list=pdfFiles.filter(f=>!q||f.name.toLowerCase().includes(q));
-  $('fileList').innerHTML=list.length?list.map(f=>`<div class="fitem" data-i="${files.indexOf(f)}"><div class="fbadge">PDF</div><div class="fmeta"><div class="fname">${f.name}</div><div class="fsub">${f.folder||'التلفون'} • ${sz(f.size)}</div></div><button class="btn pri">فتح</button></div>`).join(''):'<div class="card" style="text-align:center;color:var(--mut)">لا توجد ملفات PDF مطابقة — اضغط "تحديث" أو "اختيار ملف PDF"</div>';
-}
+    <section id="view-tools" class="view">
+      <div class="card">
+        <h3 class="section-title">استخراج صفحات من PDF المفتوح</h3>
+        <p class="muted">اكتب أرقام الصفحات اللي عايز تاخدها (مثال: 1-3, 5) وهيحفظهم في Downloads/RIP_A.</p>
+        <input id="extractPagesInput" class="text-input" type="text" placeholder="مثال: 1-3, 5" style="margin-bottom:8px;" />
+        <button id="btnExtract" class="btn-primary" type="button" style="width:100%;">استخراج وحفظ كـ PDF جديد</button>
+      </div>
 
-function scanDevice(){
-  if(window.AndroidBridge&&AndroidBridge.scanPhoneFiles){
-    try{
-      const arr=JSON.parse(AndroidBridge.scanPhoneFiles()||'[]');
-      files=arr.filter(x=>isPdfName(x.name)).map(x=>({name:x.name,size:x.size,folder:x.folder,uri:x.uri,cat:'pdf',src:'android'}));
-      renderList();toast('تم فحص '+files.length+' ملف PDF على التلفون');return;
-    }catch(e){}
-  }
-  renderList();
-}
-$('btnRefresh').onclick=scanDevice;
-$('qSearch').oninput=renderList;
-$('btnPickLocal').onclick=()=>$('filePicker').click();
-$('filePicker').onchange=e=>{
-  let added=0;
-  Array.from(e.target.files).forEach(f=>{
-    if(isPdfName(f.name)||f.type==='application/pdf'){
-      files.unshift({name:f.name,size:f.size,folder:'ملفات الجهاز',file:f,cat:'pdf',src:'local'});
-      added++;
+      <div class="card">
+        <h3 class="section-title">تحويل صور إلى ملف PDF</h3>
+        <p class="muted">اختر صورة أو أكتر وحوّلهم لملف PDF جاهز على جهازك.</p>
+        <input id="imgToPdfInput" type="file" accept="image/*" multiple style="display:none;" />
+        <div class="row">
+          <button id="btnPickImgs" class="btn-secondary" type="button" style="flex:1;">اختر الصور</button>
+          <button id="btnMakePdf" class="btn-primary" type="button" style="flex:1;">تحويل لـ PDF</button>
+        </div>
+        <p id="imgCountLabel" class="muted" style="margin:8px 0 0;">لم يتم اختيار صور بعد</p>
+      </div>
+
+      <div class="card">
+        <h3 class="section-title">توقيع يدوي سريع</h3>
+        <p class="muted">ارسم توقيعك بصباعك واحفظه كصورة على الجهاز.</p>
+        <canvas id="sigPad" width="600" height="240"></canvas>
+        <div class="row" style="margin-top:8px;">
+          <button id="btnClearSig" class="btn-secondary" type="button" style="flex:1;">مسح</button>
+          <button id="btnSaveSig" class="btn-primary" type="button" style="flex:1;">حفظ التوقيع</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-settings" class="view">
+      <div class="card">
+        <h3 class="section-title">إعدادات RIP_A</h3>
+        <div class="setting-row">
+          <span class="setting-label">المظهر (ليلي / نهاري)</span>
+          <button id="btnThemeSet" class="btn-secondary" type="button">تبديل</button>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">حجم الخط</span>
+          <div class="row" style="width:auto;">
+            <button data-fscale="0.9" class="icon-btn fscale-btn" type="button">صغير</button>
+            <button data-fscale="1" class="icon-btn fscale-btn" type="button">متوسط</button>
+            <button data-fscale="1.15" class="icon-btn fscale-btn" type="button">كبير</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">إذن قراءة ملفات التلفون</span>
+          <button id="btnPermSet" class="btn-secondary" type="button">فتح الإذن</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="phone" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <span>ملفات PDF</span>
+    </button>
+    <button class="nav-btn" data-tab="viewer" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      <span>العارض</span>
+    </button>
+    <button class="nav-btn" data-tab="tools" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      <span>الأدوات</span>
+    </button>
+    <button class="nav-btn" data-tab="settings" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>الإعدادات</span>
+    </button>
+  </nav>
+
+  <script>
+    const hasAndroid = () => typeof window.AndroidBridge !== 'undefined';
+    let allPdfs = [];
+    let currentPdf = { name: '', pages: 0, page: 0, zoom: 100, night: false };
+    let selectedImages = [];
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
     }
-  });
-  renderList();
-  toast(added?'تمت إضافة '+added+' ملف PDF':'يرجى اختيار ملفات PDF فقط');
-};
 
-function showOpened(name,b64){
-  $('openName').textContent=name;
-  const box=$('viewerBox');
-  box.innerHTML=`<iframe src="data:application/pdf;base64,${b64}" style="width:100%;height:70vh;border:0;border-radius:12px"></iframe>`;
-  go('viewer');
-}
+    function fmtSize(b) {
+      if (!b || b < 1024) return (b || 0) + ' B';
+      if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+      return (b / 1048576).toFixed(2) + ' MB';
+    }
 
-$('fileList').onclick=async e=>{
-  const el=e.target.closest('.fitem');if(!el)return;
-  const f=files[+el.dataset.i];if(!f||!isPdfName(f.name))return;
-  if(f.src==='android'&&window.AndroidBridge){showOpened(f.name,AndroidBridge.readFileBase64(f.uri));return}
-  if(f.src==='local'&&f.file){
-    const r=new FileReader();r.onload=()=>{const b64=String(r.result).split(',')[1]||'';showOpened(f.name,b64)};r.readAsDataURL(f.file);
-  }
-};
-window.openFromAndroidIntent=(name,b64)=>{showOpened(name,b64);toast('تم فتح '+name)};
-$('btnPrint').onclick=()=>window.print();
+    function switchTab(tab) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      const target = document.getElementById('view-' + tab);
+      if (target) target.classList.add('active');
+      const btn = document.querySelector('.nav-btn[data-tab="' + tab + '"]');
+      if (btn) btn.classList.add('active');
+    }
 
-function drawScan(mode){
-  if(!curImg)return;
-  const c=$('scanCanvas'),ctx=c.getContext('2d');
-  c.width=Math.min(1200,curImg.naturalWidth);c.height=Math.round(curImg.naturalHeight*(c.width/curImg.naturalWidth));
-  ctx.filter=mode==='magic'?'brightness(110%) contrast(135%)':mode==='bw'?'grayscale(100%) contrast(185%) brightness(115%)':'none';
-  ctx.drawImage(curImg,0,0,c.width,c.height);ctx.filter='none';
-}
-$('btnPickImg').onclick=()=>$('imgPicker').click();
-$('imgPicker').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{curImg=i;drawScan('orig')};i.src=r.result};r.readAsDataURL(f)};
-document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>drawScan(b.dataset.p));
-$('btnSaveImg').onclick=()=>{const a=document.createElement('a');a.href=$('scanCanvas').toDataURL('image/jpeg',0.92);a.download='RIP_A_scan.jpg';a.click();toast('تم حفظ الصورة')};
+    function toggleTheme() {
+      const dark = document.documentElement.classList.toggle('dark');
+      document.getElementById('btnTheme').textContent = dark ? '☀️' : '🌙';
+      try { localStorage.setItem('rip_theme', dark ? 'dark' : 'light'); } catch (_) {}
+    }
 
-const sc=$('sigCanvas'),sctx=sc.getContext('2d');let dr=false;
-const gp=e=>{const r=sc.getBoundingClientRect(),p=e.touches?e.touches[0]:e;return{x:(p.clientX-r.left)*(sc.width/r.width),y:(p.clientY-r.top)*(sc.height/r.height)}};
-sc.onmousedown=sc.ontouchstart=e=>{e.preventDefault();dr=true;const p=gp(e);sctx.beginPath();sctx.moveTo(p.x,p.y)};
-sc.onmousemove=sc.ontouchmove=e=>{if(!dr)return;e.preventDefault();const p=gp(e);sctx.lineTo(p.x,p.y);sctx.lineWidth=3;sctx.strokeStyle='#000';sctx.lineCap='round';sctx.stroke()};
-window.onmouseup=window.ontouchend=()=>dr=false;
-$('btnClrSig').onclick=()=>sctx.clearRect(0,0,sc.width,sc.height);
-$('btnSaveSig').onclick=()=>{const a=document.createElement('a');a.href=sc.toDataURL('image/png');a.download='RIP_A_signature.png';a.click();toast('تم حفظ التوقيع')};
+    function loadPhonePdfs() {
+      const permBanner = document.getElementById('permBanner');
+      if (hasAndroid()) {
+        try {
+          const okPerm = window.AndroidBridge.hasStoragePermission();
+          permBanner.style.display = okPerm ? 'none' : 'block';
+          const raw = window.AndroidBridge.scanPhoneFiles();
+          const list = JSON.parse(raw || '[]');
+          allPdfs = list.filter(f => (f.name || '').toLowerCase().endsWith('.pdf'));
+        } catch (e) {
+          allPdfs = [];
+        }
+      }
+      renderPdfList();
+    }
 
-scanDevice();
-</script>
+    function renderPdfList() {
+      const q = (document.getElementById('searchPdf').value || '').trim().toLowerCase();
+      const filtered = allPdfs.filter(f => (f.name || '').toLowerCase().includes(q));
+      document.getElementById('pdfCount').textContent = filtered.length + ' ملف';
+      const box = document.getElementById('pdfList');
+      if (!filtered.length) {
+        box.innerHTML = '<div class="card empty-state"><p style="font-weight:800;margin:0 0 6px;">لا توجد ملفات PDF ظاهرة حالياً</p><p style="margin:0;">اضغط «اختر ملف PDF» فوق لفتح أي ملف من جهازك مباشرة.</p></div>';
+        return;
+      }
+      box.innerHTML = '';
+      filtered.forEach(f => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'file-item';
+        btn.innerHTML =
+          '<div class="pdf-pill">PDF</div>' +
+          '<div class="file-meta">' +
+            '<span class="file-name"></span>' +
+            '<span class="file-sub"></span>' +
+          '</div>';
+        btn.querySelector('.file-name').textContent = f.name;
+        btn.querySelector('.file-sub').textContent = fmtSize(f.size) + ' • ' + (f.folder || 'التلفون');
+        btn.addEventListener('click', () => openPdfUri(f.uri));
+        box.appendChild(btn);
+      });
+    }
+
+    function openPdfUri(uri) {
+      if (!hasAndroid()) {
+        showToast('افتح التطبيق على الأندرويد لقراءة ملفات الجهاز');
+        return;
+      }
+      showToast('جاري فتح الملف...');
+      setTimeout(() => {
+        try {
+          const res = JSON.parse(window.AndroidBridge.openPdfNative(uri));
+          handleNativeOpened(res);
+        } catch (e) {
+          showToast('تعذر فتح ملف PDF');
+        }
+      }, 30);
+    }
+
+    function handleNativeOpened(res) {
+      if (!res || !res.ok) {
+        showToast((res && res.error) || 'تعذر فتح الملف');
+        return;
+      }
+      currentPdf = { name: res.name || 'document.pdf', pages: res.pages || 0, page: 0, zoom: 100, night: currentPdf.night };
+      document.getElementById('vTitle').textContent = currentPdf.name;
+      document.getElementById('vMeta').textContent = currentPdf.pages + ' صفحة • ' + fmtSize(res.size);
+      switchTab('viewer');
+      renderCurrentPage();
+    }
+
+    window.onNativePdfOpened = function(jsonStr) {
+      try {
+        handleNativeOpened(typeof jsonStr === 'string' ? JSON.parse(jsonStr) : jsonStr);
+      } catch (_) {}
+    };
+
+    function renderCurrentPage() {
+      const stage = document.getElementById('viewerStage');
+      if (!currentPdf.pages) return;
+      document.getElementById('vPageInfo').textContent = (currentPdf.page + 1) + ' / ' + currentPdf.pages;
+      stage.innerHTML = '<div class="empty-state">جاري تحميل الصفحة...</div>';
+      setTimeout(() => {
+        try {
+          const w = Math.round(Math.min(1400, Math.max(600, window.innerWidth * 2.2)));
+          const dataUrl = window.AndroidBridge.renderPdfPage(currentPdf.page, w);
+          if (!dataUrl) {
+            stage.innerHTML = '<div class="empty-state">تعذر عرض الصفحة</div>';
+            return;
+          }
+          const img = document.createElement('img');
+          img.src = dataUrl;
+          img.alt = 'PDF Page ' + (currentPdf.page + 1);
+          img.style.width = currentPdf.zoom + '%';
+          if (currentPdf.zoom > 100) img.style.maxWidth = 'none';
+          if (currentPdf.night) img.classList.add('night-invert');
+          stage.innerHTML = '';
+          stage.appendChild(img);
+        } catch (e) {
+          stage.innerHTML = '<div class="empty-state">حدث خطأ أثناء العرض</div>';
+        }
+      }, 20);
+    }
+
+    function pickPdf() {
+      if (hasAndroid()) {
+        window.AndroidBridge.pickPdfFile();
+      } else {
+        showToast('متاح على تطبيق الأندرويد');
+      }
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    document.getElementById('btnTheme').addEventListener('click', toggleTheme);
+    document.getElementById('btnThemeSet').addEventListener('click', toggleTheme);
+    document.getElementById('btnPickTop').addEventListener('click', pickPdf);
+    document.getElementById('btnPickHero').addEventListener('click', pickPdf);
+    document.getElementById('btnPickViewer').addEventListener('click', pickPdf);
+    document.getElementById('btnRefresh').addEventListener('click', () => { loadPhonePdfs(); showToast('تم تحديث القائمة'); });
+    document.getElementById('searchPdf').addEventListener('input', renderPdfList);
+
+    const askPerm = () => { if (hasAndroid()) window.AndroidBridge.requestStoragePermission(); };
+    document.getElementById('btnGrantPerm').addEventListener('click', askPerm);
+    document.getElementById('btnPermSet').addEventListener('click', askPerm);
+
+    document.getElementById('btnPrev').addEventListener('click', () => {
+      if (currentPdf.page > 0) { currentPdf.page--; renderCurrentPage(); }
+    });
+    document.getElementById('btnNext').addEventListener('click', () => {
+      if (currentPdf.page + 1 < currentPdf.pages) { currentPdf.page++; renderCurrentPage(); }
+    });
+    document.getElementById('btnZoomIn').addEventListener('click', () => {
+      currentPdf.zoom = Math.min(240, currentPdf.zoom + 25);
+      renderCurrentPage();
+    });
+    document.getElementById('btnZoomOut').addEventListener('click', () => {
+      currentPdf.zoom = Math.max(75, currentPdf.zoom - 25);
+      renderCurrentPage();
+    });
+    document.getElementById('btnNightRead').addEventListener('click', () => {
+      currentPdf.night = !currentPdf.night;
+      renderCurrentPage();
+    });
+
+    document.querySelectorAll('.fscale-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        document.documentElement.style.setProperty('--font-scale', b.dataset.fscale);
+        try { localStorage.setItem('rip_fscale', b.dataset.fscale); } catch (_) {}
+        showToast('تم تغيير حجم الخط');
+      });
+    });
+
+    document.getElementById('btnExtract').addEventListener('click', () => {
+      if (!hasAndroid()) return showToast('متاح على الأندرويد');
+      const pages = document.getElementById('extractPagesInput').value.trim();
+      if (!pages) return showToast('اكتب أرقام الصفحات الأول');
+      showToast('جاري استخراج الصفحات...');
+      setTimeout(() => {
+        const out = JSON.parse(window.AndroidBridge.extractPagesNative(pages, 'RIP_A_extracted_' + Date.now() + '.pdf'));
+        showToast(out.ok ? ('تم الحفظ في ' + out.path) : (out.error || 'تعذر الاستخراج'));
+        if (out.ok) loadPhonePdfs();
+      }, 40);
+    });
+
+    document.getElementById('btnPickImgs').addEventListener('click', () => document.getElementById('imgToPdfInput').click());
+    document.getElementById('imgToPdfInput').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      selectedImages = [];
+      if (!files.length) return;
+      let done = 0;
+      files.forEach(file => {
+        const r = new FileReader();
+        r.onload = () => {
+          selectedImages.push(r.result);
+          done++;
+          if (done === files.length) {
+            document.getElementById('imgCountLabel').textContent = 'تم اختيار ' + selectedImages.length + ' صورة جاهزة للتحويل';
+          }
+        };
+        r.readAsDataURL(file);
+      });
+    });
+    document.getElementById('btnMakePdf').addEventListener('click', () => {
+      if (!hasAndroid()) return showToast('متاح على الأندرويد');
+      if (!selectedImages.length) return showToast('اختر صور الأول');
+      showToast('جاري إنشاء ملف PDF...');
+      setTimeout(() => {
+        const out = JSON.parse(window.AndroidBridge.createPdfFromImages(JSON.stringify(selectedImages), 'RIP_A_images_' + Date.now() + '.pdf'));
+        showToast(out.ok ? ('تم الحفظ في ' + out.path) : (out.error || 'تعذر الإنشاء'));
+        if (out.ok) loadPhonePdfs();
+      }, 40);
+    });
+
+    const sigCanvas = document.getElementById('sigPad');
+    const sctx = sigCanvas.getContext('2d');
+    sctx.fillStyle = '#ffffff';
+    sctx.fillRect(0, 0, sigCanvas.width, sigCanvas.height);
+    sctx.strokeStyle = '#09090b';
+    sctx.lineWidth = 4;
+    sctx.lineCap = 'round';
+    let drawing = false;
+    function getPos(ev) {
+      const r = sigCanvas.getBoundingClientRect();
+      const pt = ev.touches ? ev.touches[0] : ev;
+      return { x: (pt.clientX - r.left) * (sigCanvas.width / r.width), y: (pt.clientY - r.top) * (sigCanvas.height / r.height) };
+    }
+    const startDraw = (ev) => { drawing = true; const p = getPos(ev); sctx.beginPath(); sctx.moveTo(p.x, p.y); ev.preventDefault(); };
+    const moveDraw = (ev) => { if (!drawing) return; const p = getPos(ev); sctx.lineTo(p.x, p.y); sctx.stroke(); ev.preventDefault(); };
+    const endDraw = () => { drawing = false; };
+    sigCanvas.addEventListener('mousedown', startDraw);
+    sigCanvas.addEventListener('mousemove', moveDraw);
+    window.addEventListener('mouseup', endDraw);
+    sigCanvas.addEventListener('touchstart', startDraw, { passive: false });
+    sigCanvas.addEventListener('touchmove', moveDraw, { passive: false });
+    sigCanvas.addEventListener('touchend', endDraw);
+    document.getElementById('btnClearSig').addEventListener('click', () => {
+      sctx.fillStyle = '#ffffff';
+      sctx.fillRect(0, 0, sigCanvas.width, sigCanvas.height);
+    });
+    document.getElementById('btnSaveSig').addEventListener('click', () => {
+      if (!hasAndroid()) return showToast('متاح على الأندرويد');
+      const saved = window.AndroidBridge.saveBase64File('RIP_A_signature_' + Date.now() + '.png', sigCanvas.toDataURL('image/png'), 'image/png');
+      showToast(saved ? ('تم حفظ التوقيع في ' + saved) : 'تعذر حفظ التوقيع');
+    });
+
+    try {
+      if (localStorage.getItem('rip_theme') === 'light') toggleTheme();
+      const fs = localStorage.getItem('rip_fscale');
+      if (fs) document.documentElement.style.setProperty('--font-scale', fs);
+    } catch (_) {}
+    loadPhonePdfs();
+  </script>
 </body>
 </html>
