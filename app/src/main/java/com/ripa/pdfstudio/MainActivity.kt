@@ -9,6 +9,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Matrix
 import android.graphics.Rect
 import android.graphics.pdf.PdfDocument
 import android.graphics.pdf.PdfRenderer
@@ -26,6 +27,7 @@ import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
@@ -135,6 +137,12 @@ class MainActivity : AppCompatActivity() {
         }
 
         webView.addJavascriptInterface(AndroidBridge(), "AndroidBridge")
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                webView.evaluateJavascript("window.handleAndroidBack && window.handleAndroidBack();", null)
+            }
+        })
 
         if (intent?.action == Intent.ACTION_VIEW && intent.data != null) {
             pendingUri = intent.data
@@ -365,6 +373,11 @@ class MainActivity : AppCompatActivity() {
     inner class AndroidBridge {
 
         @JavascriptInterface
+        fun exitApp() {
+            runOnUiThread { finish() }
+        }
+
+        @JavascriptInterface
         fun hasStoragePermission(): Boolean {
             return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 Environment.isExternalStorageManager()
@@ -422,6 +435,46 @@ class MainActivity : AppCompatActivity() {
             if (!copyUriToFile(Uri.parse(uriString), tmp)) return false
             runOnUiThread { shareFileInternal(tmp, name) }
             return true
+        }
+
+        @JavascriptInterface
+        fun deletePdfFile(uriString: String): Boolean {
+            return try {
+                val u = Uri.parse(uriString)
+                if (u.scheme == "file" && u.path != null) {
+                    File(u.path!!).delete()
+                } else {
+                    contentResolver.delete(u, null, null) > 0
+                }
+            } catch (_: Exception) {
+                false
+            }
+        }
+
+        @JavascriptInterface
+        fun renamePdfFile(uriString: String, newName: String): String {
+            val res = JSONObject()
+            try {
+                val clean = newName.trim().replace(Regex("[^a-zA-Z0-9._\\-\\u0600-\\u06FF ]"), "_")
+                if (clean.isEmpty()) return res.put("ok", false).put("error", "اكتب اسم صالح").toString()
+                val finalName = if (clean.endsWith(".pdf", true)) clean else "$clean.pdf"
+                val u = Uri.parse(uriString)
+                if (u.scheme == "file" && u.path != null) {
+                    val src = File(u.path!!)
+                    val dst = File(src.parentFile, finalName)
+                    if (src.renameTo(dst)) {
+                        return res.put("ok", true).put("name", dst.name).put("uri", Uri.fromFile(dst).toString()).toString()
+                    }
+                    return res.put("ok", false).put("error", "تعذر إعادة التسمية").toString()
+                } else {
+                    val cv = ContentValues().apply { put(MediaStore.MediaColumns.DISPLAY_NAME, finalName) }
+                    val updated = contentResolver.update(u, cv, null, null)
+                    if (updated > 0) return res.put("ok", true).put("name", finalName).toString()
+                    return res.put("ok", false).put("error", "امنح إذن كل الملفات لإعادة التسمية").toString()
+                }
+            } catch (e: Exception) {
+                return res.put("ok", false).put("error", e.message ?: "تعذر إعادة التسمية").toString()
+            }
         }
 
         @JavascriptInterface
@@ -536,6 +589,50 @@ class MainActivity : AppCompatActivity() {
                     ""
                 }
             }
+        }
+
+        @JavascriptInterface
+        fun rotatePdfNative(degrees: Int, outName: String): String {
+            val res = JSONObject()
+            synchronized(pdfLock) {
+                val renderer = currentRenderer ?: return res.put("ok", false).put("error", "افتح ملف PDF الأول").toString()
+                try {
+                    val deg = ((degrees % 360) + 360) % 360
+                    val doc = PdfDocument()
+                    val matrix = Matrix().apply { postRotate(deg.toFloat()) }
+                    for (i in 0 until renderer.pageCount) {
+                        val page = renderer.openPage(i)
+                        val w = 1040
+                        val h = ((page.height.toFloat() / page.width.toFloat()) * w).toInt().coerceAtLeast(200)
+                        val srcBmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                        Canvas(srcBmp).drawColor(Color.WHITE)
+                        page.render(srcBmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_PRINT)
+                        page.close()
+
+                        val rotBmp = Bitmap.createBitmap(srcBmp, 0, 0, srcBmp.width, srcBmp.height, matrix, true)
+                        srcBmp.recycle()
+
+                        val info = PdfDocument.PageInfo.Builder(rotBmp.width, rotBmp.height, i + 1).create()
+                        val newPage = doc.startPage(info)
+                        newPage.canvas.drawBitmap(rotBmp, 0f, 0f, null)
+                        doc.finishPage(newPage)
+                        rotBmp.recycle()
+                    }
+                    val baos = ByteArrayOutputStream()
+                    doc.writeTo(baos)
+                    doc.close()
+                    val finalName = if (outName.endsWith(".pdf", true)) outName else "$outName.pdf"
+                    val savedPath = saveBytesToDownloads(finalName, baos.toByteArray(), "application/pdf")
+                    if (savedPath.isEmpty()) {
+                        res.put("ok", false).put("error", "تعذر حفظ الملف بعد التدوير")
+                    } else {
+                        res.put("ok", true).put("path", savedPath)
+                    }
+                } catch (e: Exception) {
+                    res.put("ok", false).put("error", e.message ?: "تعذر تدوير الملف")
+                }
+            }
+            return res.toString()
         }
 
         @JavascriptInterface
