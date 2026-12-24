@@ -124,6 +124,11 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .icon-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
     .btn-primary {
       background: var(--accent);
       color: var(--accent-text);
@@ -293,13 +298,20 @@
       display: block;
       margin-top: 2px;
     }
+    .viewer-sticky {
+      position: sticky;
+      top: 57px;
+      z-index: 20;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
     .viewer-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
       flex-wrap: wrap;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     .viewer-stage {
       width: 100%;
@@ -307,22 +319,49 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 8px;
-      overflow: auto;
+      overflow-x: auto;
+      overflow-y: visible;
+      padding: 0;
+    }
+    .viewer-strip {
       display: flex;
       flex-direction: column;
       align-items: center;
+      width: 100%;
+      gap: 0;
+    }
+    .viewer-strip.with-gap {
+      gap: 10px;
+      padding: 8px;
+    }
+    .pdf-slot {
+      width: 100%;
+      min-height: 420px;
+      display: flex;
+      align-items: center;
       justify-content: center;
+      background: var(--surface);
+      position: relative;
+      overflow: hidden;
     }
-    .viewer-stage img {
-      max-width: 100%;
-      height: auto;
+    .viewer-strip.with-gap .pdf-slot {
       border-radius: 8px;
-      display: block;
-      box-shadow: 0 4px 18px rgba(0,0,0,0.25);
+      box-shadow: 0 3px 14px rgba(0,0,0,0.2);
     }
-    .viewer-stage img.night-invert {
+    .pdf-slot img {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: 0;
+    }
+    .viewer-stage.night-invert .pdf-slot img {
       filter: invert(0.92) hue-rotate(180deg);
+    }
+    .slot-placeholder {
+      color: var(--muted);
+      font-size: 0.85em;
+      font-weight: 700;
+      padding: 40px 12px;
     }
     .empty-state {
       text-align: center;
@@ -421,7 +460,7 @@
       <div class="brand-icon">RIP</div>
       <div class="brand-text">
         <h1 class="brand-title">RIP_A</h1>
-        <p class="brand-sub">قارئ وأدوات PDF الاحترافي</p>
+        <p class="brand-sub">قارئ PDF طولي (وضع المانهوا)</p>
       </div>
     </div>
     <div class="hdr-actions">
@@ -436,9 +475,9 @@
     <section id="view-phone" class="view active">
       <div class="hero-card">
         <div class="hero-copy">
-          <span class="hero-badge">PDF ONLY • OFFLINE</span>
+          <span class="hero-badge">PDF ONLY • MANHWA SCROLL</span>
           <h2 class="hero-title">ملفات PDF على التلفون</h2>
-          <p class="hero-desc">افتح أي ملف PDF فوراً بدون إنترنت وبدون زحمة الصور.</p>
+          <p class="hero-desc">قراءة طولية مستمرة بدون تقليب صفحات، وبدون زحمة الصور.</p>
           <div class="row">
             <button id="btnPickHero" class="btn-primary" type="button">اختر ملف PDF</button>
             <button id="btnRefresh" class="btn-secondary" type="button">تحديث</button>
@@ -472,21 +511,18 @@
     </section>
 
     <section id="view-viewer" class="view">
-      <div class="card" style="padding:10px 12px;">
+      <div class="card viewer-sticky">
         <div class="viewer-bar">
           <div style="min-width:0; flex:1;">
             <strong id="vTitle" class="file-name">لم يتم فتح ملف بعد</strong>
-            <span id="vMeta" class="file-sub">اختر ملف PDF من التلفون للعرض</span>
+            <span id="vMeta" class="file-sub">اسحب لتحت للقراءة المستمرة</span>
           </div>
           <button id="btnPickViewer" class="btn-primary" type="button" style="padding:8px 12px;">فتح PDF</button>
         </div>
         <div class="viewer-bar" style="margin-bottom:0;">
+          <span id="vPageInfo" class="hero-badge" style="margin:0; font-size:0.82em;">0 / 0</span>
           <div class="row" style="width:auto;">
-            <button id="btnPrev" class="icon-btn" type="button">السابق</button>
-            <span id="vPageInfo" style="font-weight:800; font-size:0.88em; padding:0 4px;">0 / 0</span>
-            <button id="btnNext" class="icon-btn" type="button">التالي</button>
-          </div>
-          <div class="row" style="width:auto;">
+            <button id="btnSeamless" class="icon-btn active" type="button">متصل</button>
             <button id="btnZoomOut" class="icon-btn" type="button">−</button>
             <button id="btnZoomIn" class="icon-btn" type="button">+</button>
             <button id="btnNightRead" class="icon-btn" type="button">عكس</button>
@@ -497,7 +533,7 @@
       <div id="viewerStage" class="viewer-stage">
         <div class="empty-state">
           <p style="font-weight:800; margin:0 0 6px;">لا يوجد ملف PDF مفتوح</p>
-          <p style="margin:0;">اضغط على أي ملف PDF من قائمة التلفون أو زر «فتح PDF».</p>
+          <p style="margin:0;">اضغط على أي ملف PDF من قائمة التلفون أو زر «فتح PDF» وهيتفتح بالطول زي المانهوا.</p>
         </div>
       </div>
     </section>
@@ -577,16 +613,20 @@
   <script>
     const hasAndroid = () => typeof window.AndroidBridge !== 'undefined';
     let allPdfs = [];
-    let currentPdf = { name: '', pages: 0, page: 0, zoom: 100, night: false };
+    let currentPdf = { name: '', pages: 0, zoom: 100, night: false, seamless: true };
     let selectedImages = [];
     let toastTimer = null;
+    let pageObserver = null;
+    let renderQueue = [];
+    let isRendering = false;
+    let docToken = 0;
 
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.style.display = 'block';
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
+      toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2600);
     }
 
     function fmtSize(b) {
@@ -602,6 +642,7 @@
       if (target) target.classList.add('active');
       const btn = document.querySelector('.nav-btn[data-tab="' + tab + '"]');
       if (btn) btn.classList.add('active');
+      window.scrollTo(0, 0);
     }
 
     function toggleTheme() {
@@ -674,11 +715,18 @@
         showToast((res && res.error) || 'تعذر فتح الملف');
         return;
       }
-      currentPdf = { name: res.name || 'document.pdf', pages: res.pages || 0, page: 0, zoom: 100, night: currentPdf.night };
+      currentPdf = {
+        name: res.name || 'document.pdf',
+        pages: res.pages || 0,
+        zoom: 100,
+        night: currentPdf.night,
+        seamless: currentPdf.seamless
+      };
       document.getElementById('vTitle').textContent = currentPdf.name;
       document.getElementById('vMeta').textContent = currentPdf.pages + ' صفحة • ' + fmtSize(res.size);
+      document.getElementById('vPageInfo').textContent = '1 / ' + currentPdf.pages;
       switchTab('viewer');
-      renderCurrentPage();
+      buildVerticalStrip();
     }
 
     window.onNativePdfOpened = function(jsonStr) {
@@ -687,31 +735,92 @@
       } catch (_) {}
     };
 
-    function renderCurrentPage() {
-      const stage = document.getElementById('viewerStage');
-      if (!currentPdf.pages) return;
-      document.getElementById('vPageInfo').textContent = (currentPdf.page + 1) + ' / ' + currentPdf.pages;
-      stage.innerHTML = '<div class="empty-state">جاري تحميل الصفحة...</div>';
+    function processRenderQueue(token) {
+      if (isRendering || !renderQueue.length || token !== docToken) return;
+      isRendering = true;
+      const slot = renderQueue.shift();
+      if (!slot || slot.dataset.loaded === '1') {
+        isRendering = false;
+        processRenderQueue(token);
+        return;
+      }
+      const idx = parseInt(slot.dataset.page, 10);
       setTimeout(() => {
+        if (token !== docToken) { isRendering = false; return; }
         try {
-          const w = Math.round(Math.min(1400, Math.max(600, window.innerWidth * 2.2)));
-          const dataUrl = window.AndroidBridge.renderPdfPage(currentPdf.page, w);
-          if (!dataUrl) {
-            stage.innerHTML = '<div class="empty-state">تعذر عرض الصفحة</div>';
-            return;
+          const w = Math.round(Math.min(1280, Math.max(640, window.innerWidth * 2)));
+          const dataUrl = window.AndroidBridge.renderPdfPage(idx, w);
+          if (dataUrl) {
+            const img = document.createElement('img');
+            img.src = dataUrl;
+            img.alt = 'صفحة ' + (idx + 1);
+            slot.innerHTML = '';
+            slot.style.minHeight = 'auto';
+            slot.appendChild(img);
+            slot.dataset.loaded = '1';
           }
-          const img = document.createElement('img');
-          img.src = dataUrl;
-          img.alt = 'PDF Page ' + (currentPdf.page + 1);
-          img.style.width = currentPdf.zoom + '%';
-          if (currentPdf.zoom > 100) img.style.maxWidth = 'none';
-          if (currentPdf.night) img.classList.add('night-invert');
-          stage.innerHTML = '';
-          stage.appendChild(img);
-        } catch (e) {
-          stage.innerHTML = '<div class="empty-state">حدث خطأ أثناء العرض</div>';
-        }
-      }, 20);
+        } catch (_) {}
+        isRendering = false;
+        processRenderQueue(token);
+      }, 18);
+    }
+
+    function buildVerticalStrip() {
+      docToken++;
+      const token = docToken;
+      renderQueue = [];
+      isRendering = false;
+      if (pageObserver) { pageObserver.disconnect(); pageObserver = null; }
+
+      const stage = document.getElementById('viewerStage');
+      stage.classList.toggle('night-invert', currentPdf.night);
+      if (!currentPdf.pages) return;
+
+      const strip = document.createElement('div');
+      strip.id = 'viewerStrip';
+      strip.className = 'viewer-strip' + (currentPdf.seamless ? '' : ' with-gap');
+      strip.style.width = currentPdf.zoom + '%';
+
+      for (let i = 0; i < currentPdf.pages; i++) {
+        const slot = document.createElement('div');
+        slot.className = 'pdf-slot';
+        slot.dataset.page = String(i);
+        slot.dataset.loaded = '0';
+        slot.innerHTML = '<div class="slot-placeholder">جاري تحميل صفحة ' + (i + 1) + '...</div>';
+        strip.appendChild(slot);
+      }
+
+      stage.innerHTML = '';
+      stage.appendChild(strip);
+
+      pageObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          const slot = entry.target;
+          if (entry.isIntersecting) {
+            const pNum = parseInt(slot.dataset.page, 10) + 1;
+            document.getElementById('vPageInfo').textContent = pNum + ' / ' + currentPdf.pages;
+            if (slot.dataset.loaded === '0' && !renderQueue.includes(slot)) {
+              renderQueue.push(slot);
+              processRenderQueue(token);
+            }
+          }
+        });
+      }, { rootMargin: '900px 0px' });
+
+      strip.querySelectorAll('.pdf-slot').forEach(slot => pageObserver.observe(slot));
+    }
+
+    function applyStripLayout() {
+      const stage = document.getElementById('viewerStage');
+      const strip = document.getElementById('viewerStrip');
+      stage.classList.toggle('night-invert', currentPdf.night);
+      if (strip) {
+        strip.classList.toggle('with-gap', !currentPdf.seamless);
+        strip.style.width = currentPdf.zoom + '%';
+      }
+      document.getElementById('btnSeamless').classList.toggle('active', currentPdf.seamless);
+      document.getElementById('btnSeamless').textContent = currentPdf.seamless ? 'متصل' : 'فواصل';
+      document.getElementById('btnNightRead').classList.toggle('active', currentPdf.night);
     }
 
     function pickPdf() {
@@ -735,23 +844,22 @@
     document.getElementById('btnGrantPerm').addEventListener('click', askPerm);
     document.getElementById('btnPermSet').addEventListener('click', askPerm);
 
-    document.getElementById('btnPrev').addEventListener('click', () => {
-      if (currentPdf.page > 0) { currentPdf.page--; renderCurrentPage(); }
-    });
-    document.getElementById('btnNext').addEventListener('click', () => {
-      if (currentPdf.page + 1 < currentPdf.pages) { currentPdf.page++; renderCurrentPage(); }
+    document.getElementById('btnSeamless').addEventListener('click', () => {
+      currentPdf.seamless = !currentPdf.seamless;
+      applyStripLayout();
+      showToast(currentPdf.seamless ? 'وضع القراءة المتصلة (مانهوا)' : 'وضع الفواصل بين الصفحات');
     });
     document.getElementById('btnZoomIn').addEventListener('click', () => {
       currentPdf.zoom = Math.min(240, currentPdf.zoom + 25);
-      renderCurrentPage();
+      applyStripLayout();
     });
     document.getElementById('btnZoomOut').addEventListener('click', () => {
-      currentPdf.zoom = Math.max(75, currentPdf.zoom - 25);
-      renderCurrentPage();
+      currentPdf.zoom = Math.max(80, currentPdf.zoom - 25);
+      applyStripLayout();
     });
     document.getElementById('btnNightRead').addEventListener('click', () => {
       currentPdf.night = !currentPdf.night;
-      renderCurrentPage();
+      applyStripLayout();
     });
 
     document.querySelectorAll('.fscale-btn').forEach(b => {
