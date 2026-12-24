@@ -3,6 +3,10 @@ on:
   push:
     branches: [ main ]
   workflow_dispatch:
+
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -12,13 +16,22 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
+          gradle-version: 8.7
       - name: Build Debug APK
         run: gradle assembleDebug
-      - name: Upload RIP_A.apk
+      - name: Copy APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk RIP_A.apk
+      - name: Upload RIP_A.apk Artifact
         uses: actions/upload-artifact@v4
         with:
           name: RIP_A-Android-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: RIP_A.apk
+      - name: Publish Direct APK Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete v1.0 --yes --cleanup-tag || true
+          gh release create v1.0 RIP_A.apk --latest --title "RIP_A Latest APK" --notes "أحدث نسخة من تطبيق RIP_A للأندرويد"
