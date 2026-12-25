@@ -1865,7 +1865,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                         if (idx >= 0) {
                             val start = (idx - 35).coerceAtLeast(0)
                             val end = (idx + q.length + 55).coerceAtMost(txt.length)
-                            val snip = txt.substring(start, end).replace("\s+".toRegex(), " ").trim()
+                            val snip = txt.substring(start, end).replace("\\s+".toRegex(), " ").trim()
                             matches.put(JSONObject().put("page", p).put("snippet", snip))
                             if (matches.length() >= 40) break
                         }
